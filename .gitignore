@@ -1,0 +1,55 @@
+# ============================
+#  EMS Monorepo — .gitignore
+# ============================
+
+# --- Backend: Maven build output ---
+EMS_backend/target/
+EMS_backend/!.mvn/wrapper/maven-wrapper.jar
+
+# --- Backend: Secrets (NEVER commit) ---
+EMS_backend/.env
+EMS_backend/*.env
+
+# --- Frontend: Dependencies & build ---
+EMS_frontend/node_modules/
+EMS_frontend/dist/
+EMS_frontend/.env.local
+EMS_frontend/.env.production.local
+EMS_frontend/.env.development.local
+EMS_frontend/.vite/
+
+# --- Root-level env files ---
+.env
+*.env
+
+# --- IDEs ---
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.code-workspace
+.project
+.classpath
+.settings/
+
+# --- OS ---
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# --- Logs ---
+*.log
+logs/
+spring.log
+
+# --- Temp files ---
+*.tmp
+*.temp
+*.swp
+*.bak
+
+# --- Docker volumes (never commit data) ---
+mysql_data/
