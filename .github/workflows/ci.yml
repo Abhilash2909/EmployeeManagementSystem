@@ -28,7 +28,9 @@ jobs:
 
       - name: Run tests
         working-directory: EMS_backend
-        run: ./mvnw clean test -B
+        run: |
+          chmod +x mvnw
+          ./mvnw clean test -B
 
       - name: Build JAR (skip tests, already ran above)
         working-directory: EMS_backend
