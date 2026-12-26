@@ -18,6 +18,8 @@ public interface EmployeeRepository
 
     boolean existsByEmail(String email);
 
+    boolean existsByDepartmentId(Long departmentId);
+
     Page<Employee> findByDepartmentId(Long departmentId, Pageable pageable);
 
     Page<Employee> findByStatus(EmployeeStatus status, Pageable pageable);

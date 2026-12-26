@@ -4,6 +4,7 @@ import com.abhi.employment.dto.DepartmentDto;
 import com.abhi.employment.entity.Department;
 import com.abhi.employment.exception.ResourceNotFoundException;
 import com.abhi.employment.repository.DepartmentRepository;
+import com.abhi.employment.repository.EmployeeRepository;
 import com.abhi.employment.service.impl.DepartmentServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +26,9 @@ class DepartmentServiceImplTest {
 
     @Mock
     private DepartmentRepository departmentRepository;
+
+    @Mock
+    private EmployeeRepository employeeRepository;
 
     @InjectMocks
     private DepartmentServiceImpl departmentService;
@@ -82,5 +86,16 @@ class DepartmentServiceImplTest {
         departmentService.deleteDepartment(1L);
 
         verify(departmentRepository).delete(department);
+    }
+
+    @Test
+    void deleteDepartment_shouldThrowWhenEmployeesAssigned() {
+        when(departmentRepository.findById(1L)).thenReturn(Optional.of(department));
+        when(employeeRepository.existsByDepartmentId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> departmentService.deleteDepartment(1L))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        verify(departmentRepository, never()).delete(any());
     }
 }

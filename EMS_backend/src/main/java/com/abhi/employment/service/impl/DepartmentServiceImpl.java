@@ -5,6 +5,7 @@ import com.abhi.employment.entity.Department;
 import com.abhi.employment.exception.ResourceNotFoundException;
 import com.abhi.employment.mapper.DepartmentMapper;
 import com.abhi.employment.repository.DepartmentRepository;
+import com.abhi.employment.repository.EmployeeRepository;
 import com.abhi.employment.service.DepartmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class DepartmentServiceImpl implements DepartmentService {
 
     private final DepartmentRepository departmentRepository;
+    private final EmployeeRepository employeeRepository;
 
     @Override
     public DepartmentDto createDepartment(DepartmentDto departmentDto) {
@@ -64,6 +66,10 @@ public class DepartmentServiceImpl implements DepartmentService {
         Department department = departmentRepository.findById(departmentId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Department does not exist with the given id: " + departmentId));
+        if (employeeRepository.existsByDepartmentId(departmentId)) {
+            throw new IllegalArgumentException(
+                    "Department still has employees. Reassign or delete them first.");
+        }
         departmentRepository.delete(department);
     }
 }

@@ -28,7 +28,7 @@ public class Department {
     @Column(name = "description", length = 500)
     private String description;
 
-    @OneToMany(mappedBy = "department", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Employee> employees = new ArrayList<>();
 
