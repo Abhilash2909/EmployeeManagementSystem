@@ -30,7 +30,7 @@ const AiChatWidget = () => {
         setMessages((prev) => [...prev, { role: 'assistant', text: response.data.reply }])
       })
       .catch((err) => {
-        const msg = err.response?.data?.message || 'AI is unavailable. Is Ollama running?'
+        const msg = err.response?.data?.message || 'AI is unavailable.'
         setMessages((prev) => [...prev, { role: 'assistant', text: `⚠ ${msg}` }])
       })
       .finally(() => setLoading(false))
@@ -70,6 +70,7 @@ const AiChatWidget = () => {
             ))}
             {loading && <div className="text-muted small">Assistant is typing…</div>}
           </div>
+          <small className="px-2 text-muted">OpenAI receives your text, department names and workforce counts. Use synthetic data only.</small>
           <form onSubmit={send} className="card-footer p-2">
             <div className="input-group">
               <input

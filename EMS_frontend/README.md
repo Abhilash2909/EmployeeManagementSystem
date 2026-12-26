@@ -11,7 +11,7 @@ React single-page app for the Employee Management System. It talks to the Spring
 - **Department management** — admin-only CRUD
 - **Search, filter & pagination** — on the employee list (keyword, department, status)
 - **Server-side validation surfacing** — backend field errors shown inline
-- **AI features (local LLM via Ollama)** — natural-language employee search, HR assistant chatbot, and workforce insights — no API keys, runs offline
+- **AI features (OpenAI Responses API)** — natural-language employee search, HR assistant chatbot, and workforce insights
 
 ## Project Structure
 
@@ -60,18 +60,12 @@ npm run dev
 ```
 Open http://localhost:3000.
 
-### Default login (seeded by backend)
+### Optional initial admin login
 - **username:** `admin`
-- **password:** `admin123`
+- **password:** `your configured EMS_ADMIN_PASSWORD`
 
-### AI features (Ollama)
-The AI features use a local Ollama LLM. To enable them:
-1. Install Ollama from https://ollama.com
-2. Start the server: `ollama serve`
-3. Pull a model: `ollama pull llama3.1` (or set `OLLAMA_MODEL` on the backend to a model you have)
-4. The backend must be running with Ollama accessible at `http://localhost:11434` (configurable via `OLLAMA_BASE_URL`)
-
-If Ollama is not running, AI endpoints return a 503 error with a helpful message; the rest of the app works normally.
+### AI features
+See [backend OpenAI setup](../OPENAI_SETUP.md). Never set an API key in React.
 
 ## Tech Stack
 

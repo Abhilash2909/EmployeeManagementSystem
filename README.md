@@ -1,6 +1,6 @@
 # 🏢 Employee Management System (EMS)
 
-A full-stack enterprise application for managing employees and departments, featuring **JWT authentication**, **role-based access control**, and **AI-powered features** using a local LLM (no API keys required).
+A full-stack enterprise application for managing employees and departments, featuring **JWT authentication**, **role-based access control**, and **AI-powered features** using the OpenAI Responses API.
 
 <div align="center">
 
@@ -25,7 +25,7 @@ A full-stack enterprise application for managing employees and departments, feat
 - 📄 **Advanced Search** - Multi-criteria filtering (name, dept, status, salary)
 - 📈 **Audit Trail** - Automatic timestamps for all records
 
-### AI-Powered Features (100% Local - No API Keys!)
+### AI-Powered Features (Optional OpenAI API)
 - 🔍 **Natural Language Search** - "Show me active engineers earning over 80k"
 - 💬 **HR Assistant Chatbot** - Ask questions about workforce statistics  
 - 📊 **Workforce Insights** - AI-generated analytics and recommendations
@@ -33,7 +33,7 @@ A full-stack enterprise application for managing employees and departments, feat
 ### Developer Experience
 - 📚 **Interactive API Docs** - Swagger UI with JWT token support
 - 🐳 **Docker Support** - One-command setup with Docker Compose
-- ✅ **Comprehensive Tests** - Unit, integration, and E2E tests
+- ✅ **Comprehensive Tests** - Unit and Spring integration tests
 - 📖 **Learning Documentation** - 10 detailed guides explaining every concept
 
 ---
@@ -47,7 +47,9 @@ A full-stack enterprise application for managing employees and departments, feat
 git clone https://github.com/Abhilash2909/EmployeeManagementSystem.git
 cd EmployeeManagementSystem
 
-# Start everything (backend + MySQL + frontend)
+cp .env.example .env
+# Fill DB_PASSWORD and JWT_SECRET in .env first. Generate JWT_SECRET with openssl rand -base64 32.
+# Optional first start only: set EMS_ADMIN_PASSWORD (12+ characters).
 docker-compose up --build
 
 # Access the application
@@ -57,19 +59,19 @@ docker-compose up --build
 - **Backend API**: http://localhost:8080
 - **Swagger UI**: http://localhost:8080/swagger-ui.html
 
-**Default login**: `admin` / `admin123`
+Public signup creates employee accounts only. Set EMS_ADMIN_PASSWORD before first startup to create admin, then remove it and recreate the backend container. See [EMS plan and setup](EMS_PLAN.md).
 
 ---
 
 ### Option 2: Local Development
 
 #### Prerequisites
-- Java 17+ | Node.js 18+ | MySQL 8.0 | Ollama (for AI features)
+- Java 17+ | Node.js 18+ | MySQL 8.0 | OpenAI (for AI features)
 
 #### Backend Setup
 ```bash
 cd EMS_backend
-cp .env.example .env  # Configure MySQL credentials
+cp .env.example .env  # Configure MySQL credentials, JWT_SECRET and optional EMS_ADMIN_PASSWORD
 ./mvnw spring-boot:run
 ```
 
@@ -81,12 +83,7 @@ npm run dev
 ```
 
 #### AI Features Setup (Optional)
-```bash
-# Install Ollama: https://ollama.com
-ollama serve
-ollama pull llama3
-# AI features will now work!
-```
+Follow [OpenAI setup](OPENAI_SETUP.md). The key belongs on the backend. Use synthetic data only.
 
 ---
 
@@ -99,7 +96,7 @@ ollama pull llama3
 - **Database**: MySQL 8.0 (H2 for tests)
 - **ORM**: Hibernate / JPA
 - **API Docs**: SpringDoc OpenAPI / Swagger
-- **AI/LLM**: Ollama (local LLM server)
+- **AI/LLM**: OpenAI Responses API
 - **Build**: Maven 3.9+
 - **Testing**: JUnit 5, Mockito, AssertJ
 
@@ -189,7 +186,7 @@ React Frontend (Port 3000)
 - `PUT /api/departments/{id}` - Update (Admin only)
 - `DELETE /api/departments/{id}` - Delete (Admin only)
 
-### AI Features (Authenticated, requires Ollama)
+### AI Features (Authenticated, requires OpenAI)
 - `POST /api/ai/search` - Natural language search (All roles)
 - `POST /api/ai/chat` - HR assistant chatbot (All roles)
 - `GET /api/ai/insights` - Workforce analytics (Admin, Manager)
@@ -251,7 +248,7 @@ docker-compose up --build
 ✅ Exception handling & validation  
 ✅ React context & protected routes  
 ✅ Docker containerization  
-✅ Local LLM integration (Ollama)  
+✅ Hosted AI integration (OpenAI)
 ✅ OpenAPI / Swagger documentation  
 
 ---
@@ -283,7 +280,7 @@ MIT License - see [LICENSE](LICENSE) file for details.
 - JWT authentication
 - Role-based access control
 - CRUD operations
-- AI features with Ollama
+- AI features with OpenAI
 - Comprehensive documentation
 
 ### 🔄 Phase 2 (In Progress)

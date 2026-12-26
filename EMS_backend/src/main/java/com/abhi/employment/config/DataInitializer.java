@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -19,18 +20,27 @@ public class DataInitializer implements CommandLineRunner {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${ems.bootstrap.admin-password:}")
+    private String adminPassword;
+
     @Override
     public void run(String... args) {
+        if (adminPassword.isBlank()) {
+            return;
+        }
         if (!userRepository.existsByUsername("admin")) {
+            if (adminPassword.length() < 12 || adminPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+                throw new IllegalStateException("Use at least 12 characters and at most 72 bytes for the bootstrap password");
+            }
             User admin = User.builder()
                     .username("admin")
                     .email("admin@ems.com")
-                    .password(passwordEncoder.encode("admin123"))
+                    .password(passwordEncoder.encode(adminPassword))
                     .role(Role.ROLE_ADMIN)
                     .enabled(true)
                     .build();
             userRepository.save(admin);
-            logger.info("Default admin user created -> username: 'admin', password: 'admin123'");
+            logger.info("Bootstrap admin created. Remove EMS_ADMIN_PASSWORD before restarting.");
         }
     }
 }

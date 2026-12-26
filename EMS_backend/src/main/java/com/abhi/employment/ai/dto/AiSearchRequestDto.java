@@ -1,6 +1,7 @@
 package com.abhi.employment.ai.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,6 +10,7 @@ import lombok.Setter;
 public class AiSearchRequestDto {
 
     @NotBlank(message = "Query is required")
+    @Size(max = 1000)
     private String query;
 
     private Integer pageNo = 0;

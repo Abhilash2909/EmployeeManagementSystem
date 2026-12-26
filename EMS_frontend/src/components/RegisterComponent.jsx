@@ -7,7 +7,6 @@ const RegisterComponent = () => {
     username: "",
     email: "",
     password: "",
-    role: "ROLE_EMPLOYEE",
   });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -28,7 +27,7 @@ const RegisterComponent = () => {
       setSuccess("Registration successful! Redirecting to login...");
       setTimeout(() => navigate("/login"), 1200);
     } catch (err) {
-      setError(err.response?.data?.message || "Registration failed");
+      setError(typeof err.response?.data === "string" ? err.response.data : err.response?.data?.message || "Registration failed");
     } finally {
       setLoading(false);
     }
@@ -79,19 +78,7 @@ const RegisterComponent = () => {
                   required
                 />
               </div>
-              <div className="form-group mb-3">
-                <label className="form-label">Role</label>
-                <select
-                  name="role"
-                  className="form-select"
-                  value={form.role}
-                  onChange={handleChange}
-                >
-                  <option value="ROLE_EMPLOYEE">Employee</option>
-                  <option value="ROLE_MANAGER">Manager</option>
-                  <option value="ROLE_ADMIN">Admin</option>
-                </select>
-              </div>
+              <p className="text-muted">New accounts have employee access.</p>
               <button type="submit" className="btn btn-success w-100" disabled={loading}>
                 {loading ? "Creating account..." : "Register"}
               </button>

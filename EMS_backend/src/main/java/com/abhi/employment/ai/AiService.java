@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 
 /**
  * Orchestrates the three AI features by combining database data with the
- * local LLM (via {@link OllamaClient}):
+ * hosted model (via {@link OpenAiClient}):
  *  1. Natural-language employee search
  *  2. HR assistant chat
  *  3. Workforce / attrition insights
@@ -40,7 +40,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AiService {
 
-    private final OllamaClient ollamaClient;
+    private final OpenAiClient openAiClient;
     private final EmployeeRepository employeeRepository;
 
     private static final String VALID_STATUSES = "ACTIVE, INACTIVE, ON_LEAVE, TERMINATED";
@@ -54,7 +54,7 @@ public class AiService {
         String system = """
                 You convert a recruiter's natural-language request into a JSON search filter
                 for an employee database. Respond with ONLY a JSON object, no prose.
-                The JSON must use exactly these optional keys (omit a key or use null if not mentioned):
+                The JSON must use exactly these keys (use null if not mentioned):
                   "keyword": free-text name/email term,
                   "departmentName": a department name (e.g. "Engineering"),
                   "designation": a job title (e.g. "Software Engineer", "Manager"),
@@ -64,8 +64,7 @@ public class AiService {
                 Do not invent values that the user did not imply.
                 """.formatted(VALID_STATUSES);
 
-        EmployeeSearchCriteriaDto criteria = ollamaClient.chatForObject(
-                system, naturalQuery, EmployeeSearchCriteriaDto.class);
+        EmployeeSearchCriteriaDto criteria = openAiClient.searchFilters(system, naturalQuery);
 
         EmployeeStatus status = parseStatus(criteria.getStatus());
 
@@ -113,7 +112,7 @@ public class AiService {
                 %s
                 """.formatted(context);
 
-        return ollamaClient.chat(system, message, false);
+        return openAiClient.chat(system, message);
     }
 
     // ------------------------------------------------------------------
@@ -124,7 +123,7 @@ public class AiService {
     public AiInsightsResponseDto insights() {
         Map<String, Object> stats = computeStatistics();
         String system = """
-                You are a workforce analytics assistant. Based ONLY on the JSON statistics provided,
+                You are a workforce analytics assistant. Based ONLY on the aggregate statistics provided,
                 write a short report (use markdown headings and bullet points) covering:
                   1. A one-paragraph summary of the workforce.
                   2. Potential attrition / retention risks you can infer (e.g. high counts of
@@ -133,8 +132,8 @@ public class AiService {
                 Do not invent data beyond what is given.
                 """;
 
-        String prompt = "Statistics JSON:\n" + statsToReadableString(stats);
-        String narrative = ollamaClient.chat(system, prompt, false);
+        String prompt = "Statistics:\n" + statsToReadableString(stats);
+        String narrative = openAiClient.chat(system, prompt);
 
         return AiInsightsResponseDto.builder()
                 .insights(narrative)
@@ -216,10 +215,12 @@ public class AiService {
         return stats;
     }
 
-    @SuppressWarnings("unchecked")
     private String statsToReadableString(Map<String, Object> stats) {
         List<String> lines = new ArrayList<>();
-        stats.forEach((key, value) -> lines.add("- " + key + ": " + value));
+        // Allowlist only counts. Never include salary aggregates or employee records.
+        for (String key : List.of("totalEmployees", "countByStatus", "countByDepartment", "tenureDistribution")) {
+            lines.add("- " + key + ": " + stats.get(key));
+        }
         return String.join("\n", lines);
     }
 }

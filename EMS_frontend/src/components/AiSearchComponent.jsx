@@ -28,7 +28,7 @@ const AiSearchComponent = () => {
         setResults(response.data.results)
       })
       .catch((err) => {
-        setError(err.response?.data?.message || 'AI search failed. Is Ollama running?')
+        setError(err.response?.data?.message || 'AI search failed.')
       })
       .finally(() => setLoading(false))
   }
@@ -51,7 +51,7 @@ const AiSearchComponent = () => {
   return (
     <div className="container mt-4">
       <h2 className="mb-1">AI Employee Search</h2>
-      <p className="text-muted">Describe who you're looking for in plain English.</p>
+      <p className="text-muted">Your search text goes to OpenAI. Use synthetic data only.</p>
 
       <form onSubmit={runSearch} className="mb-3">
         <div className="input-group">

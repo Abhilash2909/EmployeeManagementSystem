@@ -32,7 +32,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
 
-    @Operation(summary = "Register a new user")
+    @Operation(summary = "Register an employee account")
     @PostMapping("/register")
     public ResponseEntity<String> register(@Valid @RequestBody RegisterRequestDto request) {
         if (userRepository.existsByUsername(request.getUsername())) {
@@ -44,13 +44,11 @@ public class AuthController {
                     .body("Email is already registered");
         }
 
-        Role role = request.getRole() != null ? request.getRole() : Role.ROLE_EMPLOYEE;
-
         User user = User.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(role)
+                .role(Role.ROLE_EMPLOYEE)
                 .enabled(true)
                 .build();
 

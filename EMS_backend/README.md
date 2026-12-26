@@ -12,7 +12,7 @@ A production-style RESTful API for managing employees and departments, built wit
 - **Bean Validation** — request payload validation with structured error responses
 - **Global exception handling** — consistent JSON error bodies via `@RestControllerAdvice`
 - **OpenAPI / Swagger UI** — interactive docs with JWT bearer support
-- **AI features (local LLM via Ollama)** — natural-language employee search, HR assistant chatbot, and workforce/attrition insights — no API keys, runs offline
+- **AI features (OpenAI Responses API)** — natural-language employee search, HR assistant chatbot, and workforce/attrition insights
 - **Dockerized** — `Dockerfile` + `docker-compose.yml` (app + MySQL)
 - **Tested** — unit tests (JUnit 5 + Mockito) and a Spring context integration test (H2)
 
@@ -45,7 +45,7 @@ src/main/java/com/abhi/employment/
 ├── repository/    # Spring Data JPA repositories (+ EmployeeSpecifications)
 ├── security/      # JwtUtils, JwtAuthenticationFilter, JwtAuthEntryPoint, UserDetailsServiceImpl
 ├── service/       # Service interfaces + impl
-└── ai/            # OllamaClient, AiService, AiController + AI DTOs
+└── ai/            # OpenAiClient, AiService, AiController + AI DTOs
 ```
 
 ## Getting Started
@@ -68,11 +68,11 @@ cp .env.example .env
 | `DB_USERNAME` | DB user | `root` |
 | `DB_PASSWORD` | DB password | _(empty)_ |
 | `SERVER_PORT` | App port | `8080` |
-| `JWT_SECRET` | Base64/hex HMAC secret | _(dev default provided)_ |
+| `JWT_SECRET` | Base64 HMAC key generated with openssl rand -base64 32 | Required |
 | `JWT_EXPIRATION_MS` | Token TTL in ms | `86400000` (24h) |
-| `OLLAMA_BASE_URL` | Local Ollama server URL | `http://localhost:11434` |
-| `OLLAMA_MODEL` | Model name to use | `llama3.1` |
-| `OLLAMA_TIMEOUT_SECONDS` | LLM request timeout | `120` |
+| `OPENAI_API_KEY` | Server credential | Blank disables AI |
+| `OPENAI_MODEL` | Responses model | gpt-5.4-mini |
+| `OPENAI_TIMEOUT_SECONDS` | Read timeout | 45 |
 
 > **Note:** Credentials are no longer hardcoded. Set them via environment variables. `.env` is git-ignored.
 
@@ -80,9 +80,9 @@ cp .env.example .env
 ```bash
 ./mvnw clean spring-boot:run
 ```
-The app starts on `http://localhost:8080`. On first run, a default admin is seeded:
+The app starts on `http://localhost:8080`. Optional first startup with EMS_ADMIN_PASSWORD set creates this account if absent:
 - **username:** `admin`
-- **password:** `admin123`
+- **password:** your EMS_ADMIN_PASSWORD (12+ characters). Remove from the environment afterwards.
 
 ### Run with Docker
 ```bash
@@ -115,7 +115,7 @@ Click **Authorize** and paste your JWT (from `/api/auth/login`) to call secured 
 # Login
 curl -X POST http://localhost:8080/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin123"}'
+  -d '{"username":"admin","password":"YOUR_BOOTSTRAP_PASSWORD"}'
 ```
 
 ### Employees (`/api/employees`) — authenticated
@@ -143,19 +143,14 @@ curl "http://localhost:8080/api/employees?pageNo=0&pageSize=10&sortBy=lastName&s
 | PUT | `/api/departments/{id}` | ADMIN | Update |
 | DELETE | `/api/departments/{id}` | ADMIN | Delete |
 
-### AI (`/api/ai`) — authenticated, backed by a local Ollama LLM
+### AI (`/api/ai`) — authenticated, backed by OpenAI
 | Method | Endpoint | Roles | Description |
 |--------|----------|-------|-------------|
 | POST | `/api/ai/search` | any | Natural-language employee search → structured filters + results |
 | POST | `/api/ai/chat` | any | HR assistant chat grounded in aggregate workforce data |
 | GET | `/api/ai/insights` | ADMIN, MANAGER | AI-generated workforce & attrition insights |
 
-**Setup:** install [Ollama](https://ollama.com), then:
-```bash
-ollama serve            # start the local server (port 11434)
-ollama pull llama3.1    # pull the model (or set OLLAMA_MODEL to one you have)
-```
-If Ollama is not running, AI endpoints return **503** with a helpful message; the rest of the API is unaffected.
+See [OpenAI setup](../OPENAI_SETUP.md).
 
 ```bash
 # Natural-language search
@@ -176,7 +171,7 @@ All errors return a consistent JSON shape:
   "timestamp": "2025-01-01T12:00:00"
 }
 ```
-Validation failures additionally include a `validationErrors` map of field -> message. AI endpoints return **503 (AI Service Unavailable)** when the Ollama server cannot be reached.
+Validation failures additionally include a `validationErrors` map of field -> message. AI endpoints return **503 (AI Service Unavailable)** when OpenAI cannot be reached.
 
 ## License
 

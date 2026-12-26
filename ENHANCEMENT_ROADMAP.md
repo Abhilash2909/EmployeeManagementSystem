@@ -1,3 +1,7 @@
+> Historical notes. AI setup has changed. Follow [OpenAI setup](OPENAI_SETUP.md) for the current code.
+
+> Archived suggestions. Follow [EMS_PLAN.md](EMS_PLAN.md) for current setup and priorities.
+
 # 🗺️ EMS Enhancement Roadmap
 
 **Quick-start guide for implementing the top 5 recommended enhancements**
@@ -102,7 +106,7 @@ class EmployeeIntegrationTest {
     @Test
     void shouldCreateAndRetrieveEmployee() throws Exception {
         // Login and get token
-        String token = loginAndGetToken("admin", "admin123");
+        String token = loginAndGetToken("admin", System.getenv("EMS_ADMIN_PASSWORD"));
         
         // Create employee
         String json = "{\"firstName\":\"John\", \"email\":\"john@test.com\"}";

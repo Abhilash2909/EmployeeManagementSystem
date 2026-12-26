@@ -65,6 +65,10 @@ jobs:
         working-directory: EMS_frontend
         run: npm ci
 
+      - name: Lint frontend
+        working-directory: EMS_frontend
+        run: npm run lint
+
       - name: Build for production
         working-directory: EMS_frontend
         run: npm run build

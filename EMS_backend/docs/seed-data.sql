@@ -6,13 +6,6 @@
 USE ems;
 
 -- -------------------------
--- Admin User
--- -------------------------
-INSERT INTO users (username, email, password, role, enabled) VALUES
-  ('admin', 'admin@ems.com', '$2a$10$XqJl5K5b0lH.YrP8F0Z6g.9t1jYZ6eB9mYGZ8vK6lH5tZ9K5b0lH5e', 'ROLE_ADMIN', 1);
--- Password: admin123 (BCrypt hashed)
-
--- -------------------------
 -- Departments
 -- -------------------------
 INSERT INTO departments (name, description) VALUES

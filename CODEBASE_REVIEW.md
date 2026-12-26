@@ -1,3 +1,5 @@
+> Historical notes. AI setup has changed. Follow [OpenAI setup](OPENAI_SETUP.md) for the current code.
+
 # 📊 EMS Codebase Review & Enhancement Recommendations
 
 **Reviewed By**: Claude (2+ year backend developer perspective)  

@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import { createContext, useContext, useState, useCallback } from "react";
 import * as AuthService from "../services/AuthService";
 
@@ -37,4 +38,8 @@ export const useAuth = () => {
     throw new Error("useAuth must be used within an AuthProvider");
   }
   return ctx;
+};
+
+AuthProvider.propTypes = {
+  children: PropTypes.node.isRequired,
 };

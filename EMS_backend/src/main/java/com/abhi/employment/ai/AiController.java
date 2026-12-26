@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/ai")
 @RequiredArgsConstructor
-@Tag(name = "AI", description = "AI-powered features backed by a local Ollama LLM")
+@Tag(name = "AI", description = "AI-powered features backed by OpenAI")
 @SecurityRequirement(name = "bearerAuth")
 public class AiController {
 
