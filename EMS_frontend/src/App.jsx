@@ -5,6 +5,7 @@ import HeaderComponent from './components/HeaderComponent'
 import ListEmployeeComponent from './components/ListEmployeeComponent'
 import ListDepartmentComponent from './components/ListDepartmentComponent'
 import DepartmentComponent from './components/DepartmentComponent'
+import ListAccountComponent from './components/ListAccountComponent'
 import AiSearchComponent from './components/AiSearchComponent'
 import AiInsightsComponent from './components/AiInsightsComponent'
 import AiChatWidget from './components/AiChatWidget'
@@ -96,6 +97,16 @@ function AppRoutes() {
             element={
               <ProtectedRoute roles={ADMIN_ONLY}>
                 <DepartmentComponent />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Account approvals - ADMIN only */}
+          <Route
+            path="/accounts"
+            element={
+              <ProtectedRoute roles={ADMIN_ONLY}>
+                <ListAccountComponent />
               </ProtectedRoute>
             }
           />

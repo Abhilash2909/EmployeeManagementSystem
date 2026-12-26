@@ -26,6 +26,11 @@ const HeaderComponent = () => {
                   <Link className="nav-link" to="/departments">Departments</Link>
                 </li>
               )}
+              {isAdmin && (
+                <li className="nav-item">
+                  <Link className="nav-link" to="/accounts">Accounts</Link>
+                </li>
+              )}
               <li className="nav-item">
                 <Link className="nav-link" to="/ai-search">AI Search</Link>
               </li>

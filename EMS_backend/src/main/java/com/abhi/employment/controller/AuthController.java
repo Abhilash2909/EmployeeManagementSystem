@@ -32,7 +32,7 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
 
-    @Operation(summary = "Register an employee account")
+    @Operation(summary = "Register an employee account that waits for admin approval")
     @PostMapping("/register")
     public ResponseEntity<String> register(@Valid @RequestBody RegisterRequestDto request) {
         if (userRepository.existsByUsername(request.getUsername())) {
@@ -49,11 +49,13 @@ public class AuthController {
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(Role.ROLE_EMPLOYEE)
-                .enabled(true)
+                .enabled(false)
+                .pendingApproval(true)
                 .build();
 
         userRepository.save(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body("Registration received. An administrator must approve your account before you can log in.");
     }
 
     @Operation(summary = "Login and receive a JWT token")

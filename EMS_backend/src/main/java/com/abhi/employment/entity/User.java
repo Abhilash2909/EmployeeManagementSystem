@@ -3,6 +3,7 @@ package com.abhi.employment.entity;
 import com.abhi.employment.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -41,6 +42,15 @@ public class User implements UserDetails {
     @Column(name = "enabled", nullable = false)
     @Builder.Default
     private boolean enabled = true;
+
+    // Column default keeps accounts that existed before approval was introduced active
+    @Column(name = "pending_approval", nullable = false)
+    @ColumnDefault("false")
+    private boolean pendingApproval;
+
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee_id", unique = true)
+    private Employee employee;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

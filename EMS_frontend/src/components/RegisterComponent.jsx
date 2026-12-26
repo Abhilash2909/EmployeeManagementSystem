@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { register } from "../services/AuthService";
 
 const RegisterComponent = () => {
@@ -12,8 +12,6 @@ const RegisterComponent = () => {
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const navigate = useNavigate();
-
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -23,9 +21,9 @@ const RegisterComponent = () => {
     setSuccess("");
     setLoading(true);
     try {
-      await register(form);
-      setSuccess("Registration successful! Redirecting to login...");
-      setTimeout(() => navigate("/login"), 1200);
+      const response = await register(form);
+      setSuccess(response.data);
+      setForm({ username: "", email: "", password: "" });
     } catch (err) {
       setError(typeof err.response?.data === "string" ? err.response.data : err.response?.data?.message || "Registration failed");
     } finally {
@@ -78,7 +76,7 @@ const RegisterComponent = () => {
                   required
                 />
               </div>
-              <p className="text-muted">New accounts have employee access.</p>
+              <p className="text-muted">An administrator approves new accounts before first login.</p>
               <button type="submit" className="btn btn-success w-100" disabled={loading}>
                 {loading ? "Creating account..." : "Register"}
               </button>

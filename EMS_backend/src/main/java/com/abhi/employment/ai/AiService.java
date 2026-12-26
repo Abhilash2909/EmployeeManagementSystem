@@ -10,12 +10,14 @@ import com.abhi.employment.enums.EmployeeStatus;
 import com.abhi.employment.mapper.EmployeeMapper;
 import com.abhi.employment.repository.EmployeeRepository;
 import com.abhi.employment.repository.EmployeeSpecifications;
+import com.abhi.employment.security.EmployeeVisibility;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,6 +44,7 @@ public class AiService {
 
     private final OpenAiClient openAiClient;
     private final EmployeeRepository employeeRepository;
+    private final EmployeeVisibility employeeVisibility;
 
     private static final String VALID_STATUSES = "ACTIVE, INACTIVE, ON_LEAVE, TERMINATED";
 
@@ -65,6 +68,10 @@ public class AiService {
                 """.formatted(VALID_STATUSES);
 
         EmployeeSearchCriteriaDto criteria = openAiClient.searchFilters(system, naturalQuery);
+        if ((criteria.getMinSalary() != null || criteria.getMaxSalary() != null)
+                && !employeeVisibility.canSeePrivateFields()) {
+            throw new AccessDeniedException("Filtering by salary is not allowed");
+        }
 
         EmployeeStatus status = parseStatus(criteria.getStatus());
 
@@ -75,6 +82,7 @@ public class AiService {
         List<EmployeeDto> content = page.getContent().stream()
                 .map(EmployeeMapper::mapToEmployeeDto)
                 .collect(Collectors.toList());
+        employeeVisibility.hidePrivateFields(content);
 
         PagedResponseDto<EmployeeDto> results = PagedResponseDto.<EmployeeDto>builder()
                 .content(content)

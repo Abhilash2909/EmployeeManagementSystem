@@ -24,13 +24,13 @@ Move on to ResearchFlow after the EMS demo and checks are reproducible. Keep a s
 
 ## Running milestone 1 locally
 
-Use a fresh MySQL 8 database named ems with synthetic records. Never point this version at real HR data. Registration remains open and all authenticated roles can read directory records.
+Use a fresh MySQL 8 database named ems with synthetic records. Never point this version at real HR data. New accounts wait for admin approval. All approved roles can read directory records, but salary and phone are limited to admins, managers and the employee they belong to.
 
 1. Install JDK 17 and Node.js with npm. Open a terminal in EMS_backend. Copy .env.example to .env, or set the same variables in your IDE. Set DB_URL, DB_USERNAME and DB_PASSWORD. For root Docker Compose, use the root .env instead.
 2. Generate a private Base64 JWT_SECRET with `openssl rand -base64 32`. On Windows PowerShell you can use the commands below. Put only the resulting value in .env. Never commit this file.
 3. For a new local admin, set EMS_ADMIN_PASSWORD to a unique password (12 or more characters, up to 72 UTF-8 bytes) before the first run. Leave it blank to skip provisioning. A previously created admin is never overwritten. On an existing installation, review privileged accounts, change old default credentials separately and rotate the JWT key. Key rotation invalidates old sessions.
-4. Run `./mvnw clean test` then `./mvnw spring-boot:run` from EMS_backend. In Windows PowerShell use `.\mvnw.cmd` instead of `./mvnw`. After admin creation, remove EMS_ADMIN_PASSWORD and restart. Keep JWT_SECRET unchanged.
-5. In EMS_frontend run `npm ci`, `npm run lint`, `npm run build` and `npm run dev`. Follow Vite's local URL. Register an employee and log in. Verify the employee cannot create a department. Log out and sign in as admin to check admin controls. OpenAI is optional for these checks.
+4. Run `./mvnw clean test` then `./mvnw spring-boot:run` from EMS_backend. In Windows PowerShell use `.\mvnw.cmd` instead of `./mvnw`. The wrapper fails when the Windows user folder contains a space; use an installed `mvn` there. After admin creation, remove EMS_ADMIN_PASSWORD and restart. Keep JWT_SECRET unchanged.
+5. In EMS_frontend run `npm ci`, `npm run lint`, `npm run build` and `npm run dev`. Follow Vite's local URL. Sign in as admin and create an employee. Register an account, approve it on the Accounts page and log in with it. Verify it cannot create a department or see another employee's salary. OpenAI is optional for these checks.
 
 ### Windows PowerShell key generation
 
@@ -58,6 +58,16 @@ $rng.Dispose()
 - Still to verify separately — real MySQL 8, Docker Compose, OpenAI responses, manager flows, full browser CRUD and deployment.
 - Final backend suite passed 19 tests, including 5 account checks. Zero failures, errors or skipped tests.
 - Chromium with the built React app and temporary H2 backend passed registration, employee login, admin login and empty directory loading. Both directory GETs returned 200 for both users.
+
+## Milestone 2: private directory
+
+- Signup creates a disabled, pending account. An admin approves it as employee or manager and links it to one employee record, or rejects it.
+- Accounts created before this change stay active but unlinked. Link them on the Accounts page so their owners can see their own salary and phone.
+- Deleting an employee disables the linked account. A department with employees cannot be deleted.
+- Salary and phone are hidden by the server in directory lists, detail and AI search. Employees cannot sort or AI-filter by them. There are no exports.
+- Browser access is limited to CORS_ALLOWED_ORIGINS, default http://localhost:3000.
+- 39 backend tests, frontend lint and build passed. An HTTP run on MySQL 8.0.37 upgraded a database created by the previous version and covered approval, visibility, origins, department deletion and account disabling. The new screens have not been tried in a browser.
+- Still open before real use: per-user AI limits and Flyway migrations (milestone 3).
 
 ## Hosted AI update
 

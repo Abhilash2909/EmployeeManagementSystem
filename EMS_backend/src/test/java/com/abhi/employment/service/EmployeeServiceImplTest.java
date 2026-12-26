@@ -8,6 +8,8 @@ import com.abhi.employment.enums.EmployeeStatus;
 import com.abhi.employment.exception.ResourceNotFoundException;
 import com.abhi.employment.repository.DepartmentRepository;
 import com.abhi.employment.repository.EmployeeRepository;
+import com.abhi.employment.repository.UserRepository;
+import com.abhi.employment.security.EmployeeVisibility;
 import com.abhi.employment.service.impl.EmployeeServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -35,6 +37,12 @@ class EmployeeServiceImplTest {
 
     @Mock
     private DepartmentRepository departmentRepository;
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private EmployeeVisibility employeeVisibility;
 
     @InjectMocks
     private EmployeeServiceImpl employeeService;

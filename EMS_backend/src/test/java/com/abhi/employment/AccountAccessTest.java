@@ -65,6 +65,12 @@ class AccountAccessTest {
 
         mvc.perform(post("/api/auth/register").contentType(APPLICATION_JSON).content(request.toString()))
                 .andExpect(status().isConflict());
+        mvc.perform(post("/api/auth/login").contentType(APPLICATION_JSON)
+                        .content("{\"username\":\"sam\",\"password\":\"sample-pass-123\"}"))
+                .andExpect(status().isUnauthorized());
+        user.setEnabled(true);
+        user.setPendingApproval(false);
+        users.saveAndFlush(user);
         var login = mvc.perform(post("/api/auth/login").contentType(APPLICATION_JSON)
                         .content("{\"username\":\"sam\",\"password\":\"sample-pass-123\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("ROLE_EMPLOYEE"))

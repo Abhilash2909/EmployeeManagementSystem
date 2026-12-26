@@ -2,6 +2,7 @@ package com.abhi.employment.ai;
 
 import com.abhi.employment.entity.Employee;
 import com.abhi.employment.repository.EmployeeRepository;
+import com.abhi.employment.security.EmployeeVisibility;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -53,7 +54,7 @@ class OpenAiClientTest {
         EmployeeRepository repo = mock(EmployeeRepository.class);
         when(repo.findAll()).thenReturn(List.of(Employee.builder().firstName("PrivateName")
                 .salary(new BigDecimal("87421")).build()));
-        AiService service = new AiService(client, repo);
+        AiService service = new AiService(client, repo, mock(EmployeeVisibility.class));
         for (int count = 0; count < 2; count++) {
             server.expect(requestTo(URL)).andExpect(content().string(containsString("totalEmployees")))
                     .andExpect(content().string(not(containsString("87421"))))

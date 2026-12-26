@@ -59,7 +59,7 @@ docker-compose up --build
 - **Backend API**: http://localhost:8080
 - **Swagger UI**: http://localhost:8080/swagger-ui.html
 
-Public signup creates employee accounts only. Set EMS_ADMIN_PASSWORD before first startup to create admin, then remove it and recreate the backend container. See [EMS plan and setup](EMS_PLAN.md).
+New accounts cannot log in until an admin approves them on the Accounts page and links each one to an employee record. Salary and phone are visible to admins, managers and the employee they belong to. Set EMS_ADMIN_PASSWORD before first startup to create admin, then remove it and recreate the backend container. If the frontend runs anywhere other than http://localhost:3000, set CORS_ALLOWED_ORIGINS. See [EMS plan and setup](EMS_PLAN.md).
 
 ---
 
