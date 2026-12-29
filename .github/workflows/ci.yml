@@ -26,14 +26,14 @@ jobs:
         ports:
           - 3306:3306
     env:
-      EMS_MYSQL_MIGRATION_TEST: 'true'
-      EMS_FRESH_TEST_URL: jdbc:mysql://127.0.0.1:3306/ems_m3_fresh
-      EMS_RESTORE_TEST_URL: jdbc:mysql://127.0.0.1:3306/ems_m3_restore
-      EMS_MIGRATION_TEST_USER: root
-      EMS_MIGRATION_TEST_PASSWORD: disposable-ci-root
-      EMS_LEAVE_MYSQL_URL: jdbc:mysql://127.0.0.1:3306/ems_leave_test
-      EMS_LEAVE_MYSQL_USER: root
-      EMS_LEAVE_MYSQL_PASSWORD: disposable-ci-root
+      WORKNEXUS_MYSQL_MIGRATION_TEST: 'true'
+      WORKNEXUS_FRESH_TEST_URL: jdbc:mysql://127.0.0.1:3306/ems_m3_fresh
+      WORKNEXUS_RESTORE_TEST_URL: jdbc:mysql://127.0.0.1:3306/ems_m3_restore
+      WORKNEXUS_MIGRATION_TEST_USER: root
+      WORKNEXUS_MIGRATION_TEST_PASSWORD: disposable-ci-root
+      WORKNEXUS_LEAVE_MYSQL_URL: jdbc:mysql://127.0.0.1:3306/ems_leave_test
+      WORKNEXUS_LEAVE_MYSQL_USER: root
+      WORKNEXUS_LEAVE_MYSQL_PASSWORD: disposable-ci-root
 
     steps:
       - name: Checkout code
@@ -47,7 +47,7 @@ jobs:
           cache: maven
 
       - name: Prepare disposable MySQL backup and restore
-        working-directory: EMS_backend
+        working-directory: Worknexus_backend
         env:
           MYSQL_PWD: disposable-ci-root
         run: |
@@ -57,13 +57,13 @@ jobs:
           mysqldump -h 127.0.0.1 -uroot --single-transaction --no-tablespaces --set-gtid-purged=OFF --skip-add-drop-table ems_m3_legacy | mysql -h 127.0.0.1 -uroot ems_m3_restore
 
       - name: Run tests
-        working-directory: EMS_backend
+        working-directory: Worknexus_backend
         run: |
           chmod +x mvnw
           ./mvnw clean test -B
 
       - name: Build JAR (skip tests, already ran above)
-        working-directory: EMS_backend
+        working-directory: Worknexus_backend
         run: ./mvnw package -DskipTests -B
 
       - name: Upload test results
@@ -71,7 +71,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: backend-test-results
-          path: EMS_backend/target/surefire-reports/
+          path: Worknexus_backend/target/surefire-reports/
 
   # ─────────────────────────────────────
   #  Frontend — install + build
@@ -89,25 +89,25 @@ jobs:
         with:
           node-version: '18'
           cache: 'npm'
-          cache-dependency-path: EMS_frontend/package-lock.json
+          cache-dependency-path: Worknexus_frontend/package-lock.json
 
       - name: Install dependencies
-        working-directory: EMS_frontend
+        working-directory: Worknexus_frontend
         run: npm ci
 
       - name: Lint frontend
-        working-directory: EMS_frontend
+        working-directory: Worknexus_frontend
         run: npm run lint
 
       - name: Build for production
-        working-directory: EMS_frontend
+        working-directory: Worknexus_frontend
         run: npm run build
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: frontend-dist
-          path: EMS_frontend/dist/
+          path: Worknexus_frontend/dist/
 
   # ─────────────────────────────────────
   #  Docker — build images (main only)
@@ -128,13 +128,13 @@ jobs:
       - name: Build backend image
         uses: docker/build-push-action@v5
         with:
-          context: ./EMS_backend
+          context: ./Worknexus_backend
           push: false
-          tags: ems-backend:latest
+          tags: worknexus-backend:latest
 
       - name: Build frontend image
         uses: docker/build-push-action@v5
         with:
-          context: ./EMS_frontend
+          context: ./Worknexus_frontend
           push: false
-          tags: ems-frontend:latest
+          tags: worknexus-frontend:latest

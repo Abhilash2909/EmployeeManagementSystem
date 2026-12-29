@@ -1,22 +1,22 @@
 # ============================
-#  EMS Monorepo — .gitignore
+#  Worknexus Monorepo — .gitignore
 # ============================
 
 # --- Backend: Maven build output ---
-EMS_backend/target/
-EMS_backend/!.mvn/wrapper/maven-wrapper.jar
+Worknexus_backend/target/
+!Worknexus_backend/.mvn/wrapper/maven-wrapper.jar
 
 # --- Backend: Secrets (NEVER commit) ---
-EMS_backend/.env
-EMS_backend/*.env
+Worknexus_backend/.env
+Worknexus_backend/*.env
 
 # --- Frontend: Dependencies & build ---
-EMS_frontend/node_modules/
-EMS_frontend/dist/
-EMS_frontend/.env.local
-EMS_frontend/.env.production.local
-EMS_frontend/.env.development.local
-EMS_frontend/.vite/
+Worknexus_frontend/node_modules/
+Worknexus_frontend/dist/
+Worknexus_frontend/.env.local
+Worknexus_frontend/.env.production.local
+Worknexus_frontend/.env.development.local
+Worknexus_frontend/.vite/
 
 # --- Root-level env files ---
 .env

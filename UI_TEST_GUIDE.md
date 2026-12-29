@@ -31,11 +31,11 @@ Create and approve a linked Employee and two linked Managers from Accounts. As a
 | Reassign the employee to the second manager while a request is pending. Reload both managers' queues and open a prior year's balance as the employee. | The request moves to the new manager's queue. Each year shows its own requests and balance. |
 | Delete a synthetic employee after approving one of their leave requests, then reload the manager and employee profiles. | Deletion disables the employee account and removes the request from the manager's queue. The saved decision stays in the database for audit. |
 
-Use the [release plan](EMS_PLAN.md) for automated verification. Database rollback and genuinely concurrent approvals need integration tests in addition to browser checks.
+Use the [release plan](Worknexus_PLAN.md) for automated verification. Database rollback and genuinely concurrent approvals need integration tests in addition to browser checks.
 
 ## HR Assistant and leave confirmation
 
-Use a linked employee with an assigned reviewing manager. Keep separate browser profiles for the employee and manager. Use synthetic data with the [AI provider setup](OPENAI_SETUP.md) or a controlled provider fixture. Choose future weekdays and check the balance for the year of the request.
+Use a linked employee with an assigned reviewing manager. The [demo seed script](LOCAL_SETUP.md#seed-local-demo-data) creates both, together with sample pending and approved requests. Keep separate browser profiles for the employee and manager. Use synthetic data with the [AI provider setup](OPENAI_SETUP.md) or a controlled provider fixture. Choose future weekdays and check the balance for the year of the request.
 
 | Try in the UI | Expected result |
 |---|---|

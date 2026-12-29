@@ -1,6 +1,6 @@
 # Worknexus milestone features
 
-This map follows the six milestones in the [release plan](EMS_PLAN.md). See that plan for verification results and the [UI test guide](UI_TEST_GUIDE.md) for browser steps.
+This map follows the six milestones in the [release plan](Worknexus_PLAN.md). See that plan for verification results and the [UI test guide](UI_TEST_GUIDE.md) for browser steps.
 
 ## 1. Account setup and baseline
 
@@ -19,7 +19,7 @@ This map follows the six milestones in the [release plan](EMS_PLAN.md). See that
 
 - Move to Java 21. Manage the MySQL schema with Flyway and use Hibernate to validate it at startup.
 - Rehearse backup and restore with disposable data. Verify migrations against an empty MySQL database and a populated legacy copy.
-- Verify unique employee emails, department references, deletion protection for departments with employees, rollback, and concurrent changes. Testcontainers was proposed in the original plan. See the [migration runbook](EMS_backend/docs/database-migrations.md) for the actual test setup.
+- Verify unique employee emails, department references, deletion protection for departments with employees, rollback, and concurrent changes. Testcontainers was proposed in the original plan. See the [migration runbook](Worknexus_backend/docs/database-migrations.md) for the actual test setup.
 - Standardize API errors and show clear messages and field errors in React.
 
 ## 4. Working demo
@@ -42,8 +42,8 @@ This map follows the six milestones in the [release plan](EMS_PLAN.md). See that
 - Add a leave request preview and an explicit confirmation tied to the signed-in user and the exact request being confirmed.
 - Verify replays, unauthorized access, stale balances, and model outages. Evaluate outbox synchronization if policy retrieval needs a search index.
 
-The integrated assistant uses a single versioned demo policy source. See the [Milestone 6 verification results](EMS_PLAN.md#milestone-6-integrated-assistant) and the [assistant browser checklist](UI_TEST_GUIDE.md#hr-assistant-and-leave-confirmation).
+The integrated assistant uses a single versioned demo policy source. See the [Milestone 6 verification results](Worknexus_PLAN.md#milestone-6-integrated-assistant) and the [assistant browser checklist](UI_TEST_GUIDE.md#hr-assistant-and-leave-confirmation).
 
 ## Separate proposals
 
-OpenID Connect SSO can be added alongside password login as a separate feature. See the [historical enhancement roadmap](ENHANCEMENT_ROADMAP.md) for other ideas outside the six milestones.
+OpenID Connect SSO can be added alongside password login as a separate feature. See the [historical enhancement roadmap](docs/archive/ENHANCEMENT_ROADMAP.md) for other ideas outside the six milestones.

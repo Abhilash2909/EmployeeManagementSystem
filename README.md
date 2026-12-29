@@ -1,6 +1,6 @@
 # Worknexus
 
-Worknexus is a full-stack employee and leave management application with **JWT authentication**, **role-based access control**, and optional **AI features** backed by OpenAI or Groq.
+Worknexus is a full-stack employee and leave management application with **JWT authentication**, **role-based access control**, and optional **AI features** configured for Groq.
 
 <div align="center">
 
@@ -25,7 +25,7 @@ Worknexus is a full-stack employee and leave management application with **JWT a
 - 📄 **Advanced Search** - Multi-criteria filtering (name, dept, status, salary)
 - 📈 **Audit Trail** - Automatic timestamps for all records
 
-### AI-Powered Features (Optional OpenAI or Groq)
+### AI-Powered Features (Optional Groq Integration)
 - 🔍 **Natural Language Search** - "Show me active engineers earning over 80k"
 - 💬 **HR Assistant** - Ask about workforce statistics, your leave balance, or the cited leave policy. Preview a leave request and confirm the exact dates before submitting.
 - 📊 **Workforce Insights** - AI-generated analytics and recommendations
@@ -49,7 +49,7 @@ cd Worknexus
 
 cp .env.example .env
 # Fill DB_PASSWORD and JWT_SECRET in .env first. Generate JWT_SECRET with openssl rand -base64 32.
-# Optional first start only: set EMS_ADMIN_PASSWORD (12+ characters).
+# Optional first start only: set WORKNEXUS_ADMIN_PASSWORD (12+ characters).
 docker-compose up --build
 
 # Access the application
@@ -59,31 +59,33 @@ docker-compose up --build
 - **Backend API**: http://localhost:8080
 - **Swagger UI**: http://localhost:8080/swagger-ui.html
 
-New accounts cannot log in until an admin approves them on the Accounts page and links each one to an employee record. Salary and phone are visible to admins, managers and the employee they belong to. Set EMS_ADMIN_PASSWORD before first startup to create admin, then remove it and recreate the backend container. If the frontend runs anywhere other than http://localhost:3000, set CORS_ALLOWED_ORIGINS. See [Worknexus plan and setup](EMS_PLAN.md).
+New accounts cannot log in until an admin approves them on the Accounts page and links each one to an employee record. Salary and phone are visible to admins, managers and the employee they belong to. Set WORKNEXUS_ADMIN_PASSWORD before first startup to create admin, then remove it and recreate the backend container. If the frontend runs anywhere other than http://localhost:3000, set WORKNEXUS_CORS_ALLOWED_ORIGINS. See [Worknexus plan and setup](Worknexus_PLAN.md).
 
 ---
 
 ### Option 2: Local Development
 
 #### Prerequisites
-- Java 21+ | Node.js 18+ | MySQL 8.0 | OpenAI or Groq for optional AI features
+- Java 21+ | Node.js 18+ | MySQL 8.0 | Groq for optional AI features
+
+For the Windows setup with `worknexus_dev` and port 8081, see [Local setup](LOCAL_SETUP.md#run-without-containers). For sample employees, managers, and leave requests, see [Seed local demo data](LOCAL_SETUP.md#seed-local-demo-data).
 
 #### Backend Setup
 ```bash
-cd EMS_backend
-cp .env.example .env  # Configure MySQL credentials, JWT_SECRET and optional EMS_ADMIN_PASSWORD
+cd Worknexus_backend
+cp .env.example .env  # Configure MySQL credentials, JWT_SECRET and optional WORKNEXUS_ADMIN_PASSWORD
 ./mvnw spring-boot:run
 ```
 
 #### Frontend Setup
 ```bash
-cd EMS_frontend
+cd Worknexus_frontend
 npm ci
 npm run dev
 ```
 
 #### AI Features Setup (Optional)
-Follow the [AI provider setup](OPENAI_SETUP.md) to select OpenAI or Groq. The key belongs on the backend. Use synthetic data only.
+Follow the [AI provider setup](OPENAI_SETUP.md) to configure Groq. The key belongs on the backend. Use synthetic data only.
 
 ---
 
@@ -96,7 +98,7 @@ Follow the [AI provider setup](OPENAI_SETUP.md) to select OpenAI or Groq. The ke
 - **Database**: MySQL 8.0 (H2 for tests)
 - **ORM**: Hibernate / JPA
 - **API Docs**: SpringDoc OpenAPI / Swagger
-- **AI/LLM**: Responses API through OpenAI or Groq
+- **AI/LLM**: Groq Responses API by default
 - **Build**: Maven 3.9+
 - **Testing**: JUnit 5, Mockito, AssertJ
 
@@ -142,31 +144,29 @@ React Frontend (Port 3000)
 
 ## 📚 Documentation
 
-### Learning Guides (`EMS_backend/docs/learning/`)
+### Learning Guides (`Worknexus_backend/docs/learning/`)
 
 | Guide | What You'll Learn |
 |-------|-------------------|
-| [00-START-HERE](EMS_backend/docs/learning/00-START-HERE.md) | Overview and reading guide |
-| [01-big-picture](EMS_backend/docs/learning/01-big-picture.md) | Backend fundamentals & request flow |
-| [02-project-structure](EMS_backend/docs/learning/02-project-structure.md) | Every folder/package explained |
-| [03-spring-boot-core](EMS_backend/docs/learning/03-spring-boot-core.md) | Spring, Beans, DI, IoC |
-| [04-the-layers](EMS_backend/docs/learning/04-the-layers.md) | Controller → Service → Repository |
-| [05-jpa-and-database](EMS_backend/docs/learning/05-jpa-and-database.md) | Entities, JPA, relationships |
-| [06-security-and-jwt](EMS_backend/docs/learning/06-security-and-jwt.md) | Spring Security, JWT, roles |
-| [07-validation-and-errors](EMS_backend/docs/learning/07-validation-and-errors.md) | Bean Validation, error handling |
-| [08-design-patterns](EMS_backend/docs/learning/08-design-patterns.md) | Patterns used in the project |
-| [09-glossary](EMS_backend/docs/learning/09-glossary.md) | Quick definitions & annotations |
-| [10-ai-features](EMS_backend/docs/learning/10-ai-features.md) | How the AI features work |
+| [00-START-HERE](Worknexus_backend/docs/learning/00-START-HERE.md) | Overview and reading guide |
+| [01-big-picture](Worknexus_backend/docs/learning/01-big-picture.md) | Backend fundamentals & request flow |
+| [02-project-structure](Worknexus_backend/docs/learning/02-project-structure.md) | Every folder/package explained |
+| [03-spring-boot-core](Worknexus_backend/docs/learning/03-spring-boot-core.md) | Spring, Beans, DI, IoC |
+| [04-the-layers](Worknexus_backend/docs/learning/04-the-layers.md) | Controller → Service → Repository |
+| [05-jpa-and-database](Worknexus_backend/docs/learning/05-jpa-and-database.md) | Entities, JPA, relationships |
+| [06-security-and-jwt](Worknexus_backend/docs/learning/06-security-and-jwt.md) | Spring Security, JWT, roles |
+| [07-validation-and-errors](Worknexus_backend/docs/learning/07-validation-and-errors.md) | Bean Validation, error handling |
+| [08-design-patterns](Worknexus_backend/docs/learning/08-design-patterns.md) | Patterns used in the project |
+| [09-glossary](Worknexus_backend/docs/learning/09-glossary.md) | Quick definitions & annotations |
+| [10-ai-features](Worknexus_backend/docs/learning/10-ai-features.md) | How the AI features work |
 
 ### Additional Documentation
 - **[Milestone feature map](MILESTONE_FEATURES.md)** - Planned features and acceptance checks for all six release milestones
 - **[Browser testing guide](UI_TEST_GUIDE.md)** - Test the directory, accounts, AI, and leave from the UI
 - **[Local setup and Compose](LOCAL_SETUP.md)** - Configure MySQL, the backend, and frontend, then run an end-to-end test
-- **[CODEBASE_REVIEW.md](CODEBASE_REVIEW.md)** - Expert code review & enhancement suggestions
-- **[ENHANCEMENT_ROADMAP.md](ENHANCEMENT_ROADMAP.md)** - Step-by-step implementation guide
-- **[GITHUB_SETUP_GUIDE.md](GITHUB_SETUP_GUIDE.md)** - Complete Git/GitHub walkthrough
-- **[Backend README](EMS_backend/README.md)** - Backend-specific docs
-- **[Frontend README](EMS_frontend/README.md)** - Frontend-specific docs
+- **[Historical documentation](docs/archive/)** - Original codebase review, enhancement roadmap, and GitHub setup guide
+- **[Backend README](Worknexus_backend/README.md)** - Backend-specific docs
+- **[Frontend README](Worknexus_frontend/README.md)** - Frontend-specific docs
 
 ---
 
@@ -203,11 +203,11 @@ React Frontend (Port 3000)
 
 ```bash
 # Backend tests
-cd EMS_backend
+cd Worknexus_backend
 ./mvnw test
 
 # Frontend build
-cd EMS_frontend
+cd Worknexus_frontend
 npm run build
 ```
 
@@ -252,7 +252,7 @@ docker-compose up --build
 ✅ Exception handling & validation  
 ✅ React context & protected routes  
 ✅ Docker containerization  
-✅ Hosted AI integration with OpenAI or Groq
+✅ Hosted AI integration with Groq
 ✅ OpenAPI / Swagger documentation  
 
 ---
@@ -284,7 +284,7 @@ MIT License - see [LICENSE](LICENSE) file for details.
 - JWT authentication
 - Role-based access control
 - CRUD operations
-- AI features with OpenAI or Groq
+- AI features with Groq
 - Comprehensive documentation
 
 ### 🔄 Phase 2 (In Progress)
