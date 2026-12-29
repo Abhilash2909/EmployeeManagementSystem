@@ -1,4 +1,4 @@
-# Run and test EMS locally
+# Run and test Worknexus locally
 
 This guide uses Windows PowerShell, Java 21, Maven, Node.js with npm, and MySQL 8. Run the commands from the repository root unless a different directory is shown. Use synthetic data for testing.
 
@@ -72,7 +72,7 @@ npm.cmd run dev -- --strictPort
 
 The frontend defaults to `http://localhost:8080` for API requests, so `EMS_frontend/.env` is optional. If the backend URL changes, set `VITE_API_BASE_URL` there and restart Vite. For a production bundle, rebuild after changing that value.
 
-Open [EMS](http://localhost:3000) and [Swagger UI](http://localhost:8080/swagger-ui.html). The backend's OpenAPI document is available at [localhost:8080/api-docs](http://localhost:8080/api-docs).
+Open [Worknexus](http://localhost:3000) and [Swagger UI](http://localhost:8080/swagger-ui.html). The backend's OpenAPI document is available at [localhost:8080/api-docs](http://localhost:8080/api-docs).
 
 ## Run with Compose
 

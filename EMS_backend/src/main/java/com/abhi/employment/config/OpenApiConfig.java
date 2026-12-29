@@ -19,7 +19,7 @@ public class OpenApiConfig {
     public OpenAPI employeeManagementOpenAPI() {
         return new OpenAPI()
                 .info(new Info()
-                        .title("Employee Management System API")
+                        .title("Worknexus API")
                         .description("RESTful API for managing employees and departments with JWT authentication and role-based access control")
                         .version("1.0.0")
                         .contact(new Contact().name("Abhilash"))

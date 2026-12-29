@@ -94,7 +94,7 @@ public class OpenAiClient {
 
     private String request(String instructions, String input, Map<String, Object> format, int maxTokens) {
         if (key.isEmpty()) {
-            throw new AiException("AI is disabled. Configure " + provider.keyVariable + " on the EMS backend.");
+            throw new AiException("AI is disabled. Configure " + provider.keyVariable + " on the Worknexus backend.");
         }
         if ((provider == Provider.OPENAI && key.startsWith("gsk_"))
                 || (provider == Provider.GROQ && key.startsWith("sk-"))) {

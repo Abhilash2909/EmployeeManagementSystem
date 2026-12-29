@@ -1,4 +1,4 @@
-# EMS 2.0 milestone features
+# Worknexus milestone features
 
 This map follows the six milestones in the [release plan](EMS_PLAN.md). See that plan for verification results and the [UI test guide](UI_TEST_GUIDE.md) for browser steps.
 

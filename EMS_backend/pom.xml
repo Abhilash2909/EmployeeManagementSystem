@@ -11,8 +11,8 @@
 	<groupId>com.abhi</groupId>
 	<artifactId>employment-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>employment-backend</name>
-	<description>Employee Management System - RESTful API with JWT authentication, role-based access control, and department management</description>
+	<name>Worknexus Backend</name>
+	<description>Worknexus - RESTful API with JWT authentication, role-based access control, and department management</description>
 	<url/>
 	<licenses>
 		<license/>

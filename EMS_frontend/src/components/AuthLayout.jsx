@@ -4,7 +4,7 @@ const AuthLayout = ({ title, children }) => (
   <main className="auth-layout">
     <div className="auth-card">
       <div className="auth-intro">
-        <p className="auth-product-name">PeoplePilot</p>
+        <p className="auth-product-name">Worknexus</p>
         <p className="auth-product-description">
           Your employee directory, leave requests, and HR assistant in one workspace.
         </p>

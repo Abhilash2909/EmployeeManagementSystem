@@ -1,4 +1,4 @@
-# EMS browser test checklist
+# Worknexus browser test checklist
 
 Use a disposable MySQL database with synthetic employees. Start the backend and frontend using the [setup guide](README.md). Open the app at the configured frontend address (normally `http://localhost:3000`). Use separate browser profiles for admin, manager, and employee so their sessions stay independent.
 
@@ -39,12 +39,12 @@ Use a linked employee with an assigned reviewing manager. Keep separate browser 
 
 | Try in the UI | Expected result |
 |---|---|
-| Open **HR Assistant**. Ask about the workforce, your leave balance for a year, and the leave policy. Open the citation. | The workforce answer uses aggregate data. The balance matches **My Leave** for the same year. The citation opens the versioned EMS demo policy. |
+| Open **HR Assistant**. Ask about the workforce, your leave balance for a year, and the leave policy. Open the citation. | The workforce answer uses aggregate data. The balance matches **My Leave** for the same year. The citation opens the versioned Worknexus demo policy. |
 | Ask to preview leave using exact dates. Read the preview, then check **My Leave** before confirming. | Dates, days, balance and expiry are shown. The preview creates no pending leave request. |
 | Keep **My Leave** open for the selected year, then choose **Confirm leave request** in the assistant. Check **Leave Reviews** as the manager. Simulate losing the confirmation response and retry from the same preview. | The open employee page updates and the manager sees one pending request for the displayed dates. A retry returns the same request ID. |
 | In one tab, ask for a leave balance, go back to Login using browser history, and sign in as a different employee. Reopen HR Assistant. | The second account starts with a fresh conversation and can only look up its own balance. |
 | Prepare a preview, then approve another request for the same employee and year from the manager profile. Try confirming the first preview. Repeat with an expired preview. | A stale balance or expired preview produces an error and asks for a new preview. |
-| Simulate an unavailable provider. Send a chat message, then use **My leave balance**, **Leave policy**, and **Choose leave dates**. Preview and confirm dates manually. | Chat shows an error. The direct actions still read EMS data and submit the explicitly confirmed request. |
+| Simulate an unavailable provider. Send a chat message, then use **My leave balance**, **Leave policy**, and **Choose leave dates**. Preview and confirm dates manually. | Chat shows an error. The direct actions still read Worknexus data and submit the explicitly confirmed request. |
 | With a controlled provider, return malformed assistant output, an invalid employee status, or inverted salary bounds. Try an employee salary search. | Malformed assistant output creates no request. Invalid filters produce an error with no result set. Employee salary filtering stays forbidden. |
 
 For access and retry verification, use separate authenticated requests. A second user gets 404 when confirming someone else's preview. After a successful confirmation, sending its ID again as the owner returns the original request.

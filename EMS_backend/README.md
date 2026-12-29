@@ -1,4 +1,4 @@
-# Employee Management System (EMS) — Backend
+# Worknexus backend
 
 See the [working demo checklist](../EMS_PLAN.md#milestone-4-working-demo) for browser verification and directory measurements. An employee update with `clearDepartment: true` and no department ID removes the assignment. Omitting both preserves the existing assignment.
 

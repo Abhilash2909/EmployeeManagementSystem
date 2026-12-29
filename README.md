@@ -1,6 +1,6 @@
-# 🏢 Employee Management System (EMS)
+# Worknexus
 
-A full-stack employee and leave management application with **JWT authentication**, **role-based access control**, and optional **AI features** backed by OpenAI or Groq.
+Worknexus is a full-stack employee and leave management application with **JWT authentication**, **role-based access control**, and optional **AI features** backed by OpenAI or Groq.
 
 <div align="center">
 
@@ -44,8 +44,8 @@ A full-stack employee and leave management application with **JWT authentication
 
 ```bash
 # Clone the repository
-git clone https://github.com/Abhilash2909/EmployeeManagementSystem.git
-cd EmployeeManagementSystem
+git clone https://github.com/Abhilash2909/EmployeeManagementSystem.git Worknexus
+cd Worknexus
 
 cp .env.example .env
 # Fill DB_PASSWORD and JWT_SECRET in .env first. Generate JWT_SECRET with openssl rand -base64 32.
@@ -59,7 +59,7 @@ docker-compose up --build
 - **Backend API**: http://localhost:8080
 - **Swagger UI**: http://localhost:8080/swagger-ui.html
 
-New accounts cannot log in until an admin approves them on the Accounts page and links each one to an employee record. Salary and phone are visible to admins, managers and the employee they belong to. Set EMS_ADMIN_PASSWORD before first startup to create admin, then remove it and recreate the backend container. If the frontend runs anywhere other than http://localhost:3000, set CORS_ALLOWED_ORIGINS. See [EMS plan and setup](EMS_PLAN.md).
+New accounts cannot log in until an admin approves them on the Accounts page and links each one to an employee record. Salary and phone are visible to admins, managers and the employee they belong to. Set EMS_ADMIN_PASSWORD before first startup to create admin, then remove it and recreate the backend container. If the frontend runs anywhere other than http://localhost:3000, set CORS_ALLOWED_ORIGINS. See [Worknexus plan and setup](EMS_PLAN.md).
 
 ---
 
@@ -159,7 +159,7 @@ React Frontend (Port 3000)
 | [10-ai-features](EMS_backend/docs/learning/10-ai-features.md) | How the AI features work |
 
 ### Additional Documentation
-- **[Milestone feature map](MILESTONE_FEATURES.md)** - Planned features and acceptance checks for all six EMS 2.0 milestones
+- **[Milestone feature map](MILESTONE_FEATURES.md)** - Planned features and acceptance checks for all six release milestones
 - **[Browser testing guide](UI_TEST_GUIDE.md)** - Test the directory, accounts, AI, and leave from the UI
 - **[Local setup and Compose](LOCAL_SETUP.md)** - Configure MySQL, the backend, and frontend, then run an end-to-end test
 - **[CODEBASE_REVIEW.md](CODEBASE_REVIEW.md)** - Expert code review & enhancement suggestions
@@ -274,7 +274,7 @@ MIT License - see [LICENSE](LICENSE) file for details.
 **Abhilash**
 
 - GitHub: [@Abhilash2909](https://github.com/Abhilash2909)
-- Previous Version: [Old EMS Repo](https://github.com/Abhilash2909/EmployeeManagementSystem) (archived)
+- [Release milestones](MILESTONE_FEATURES.md)
 
 ---
 

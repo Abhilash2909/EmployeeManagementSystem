@@ -21,7 +21,7 @@ const HeaderComponent = () => {
       <div className="container app-header-inner">
         <Link className="app-brand" to={isAuthenticated ? '/employees' : '/login'}>
           <span className="app-brand-mark" aria-hidden="true">P</span>
-          PeoplePilot
+          Worknexus
         </Link>
 
         {isAuthenticated && (

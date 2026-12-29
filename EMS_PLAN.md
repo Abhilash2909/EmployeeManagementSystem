@@ -1,4 +1,4 @@
-# EMS 2.0 • Build plan
+# Worknexus release plan
 
 Start from EmployeeManagementSystem-main.zip. Use Java 21 from Milestone 3, Spring Boot 3.3.1, React 18, Vite and MySQL for the first release. A database or Java upgrade deserves its own compatibility tests. Use synthetic employees throughout.
 

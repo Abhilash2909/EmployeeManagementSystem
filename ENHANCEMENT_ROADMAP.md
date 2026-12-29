@@ -4,7 +4,7 @@
 
 > Archived suggestions. Follow [EMS_PLAN.md](EMS_PLAN.md) for current setup and priorities.
 
-# 🗺️ EMS Enhancement Roadmap
+# 🗺️ Worknexus Enhancement Roadmap
 
 **Quick-start guide for implementing the top 5 recommended enhancements**
 
@@ -269,7 +269,7 @@ management.endpoint.health.show-details=when-authorized
 management.metrics.tags.application=ems-backend
 
 # Info endpoint
-info.app.name=Employee Management System
+info.app.name=Worknexus
 info.app.version=@project.version@
 info.app.description=@project.description@
 ```

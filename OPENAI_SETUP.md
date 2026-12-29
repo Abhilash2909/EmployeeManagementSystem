@@ -1,4 +1,4 @@
-# EMS with OpenAI or Groq
+# Worknexus with OpenAI or Groq
 
 Follow the [project setup](README.md) first. EMS uses the Responses API and selects one provider at startup.
 

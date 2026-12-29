@@ -1,4 +1,4 @@
-# How EMS uses OpenAI and Groq
+# How Worknexus uses OpenAI and Groq
 
 Read [setup and data boundaries](../../../OPENAI_SETUP.md) first.
 

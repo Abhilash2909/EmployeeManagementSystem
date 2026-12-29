@@ -169,7 +169,7 @@ Replace the root README (or create one) with this comprehensive version:
 **File**: `c:\Users\USER\Documents\MyRepos\EMS\README.md`
 
 ```markdown
-# 🏢 Employee Management System (EMS)
+# Worknexus
 
 A full-stack enterprise application for managing employees and departments, featuring **JWT authentication**, **role-based access control**, and **AI-powered features** using a local LLM (no API keys required).
 
@@ -246,8 +246,8 @@ A full-stack enterprise application for managing employees and departments, feat
 
 ```bash
 # Clone the repository
-git clone https://github.com/Abhilash2909/EmployeeManagementSystem.git
-cd EmployeeManagementSystem
+git clone https://github.com/Abhilash2909/EmployeeManagementSystem.git Worknexus
+cd Worknexus
 
 # Start everything (backend + MySQL + frontend)
 docker-compose up --build
@@ -552,7 +552,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 **Abhilash**
 
 - GitHub: [@Abhilash2909](https://github.com/Abhilash2909)
-- Previous Version: [Old EMS Repo](https://github.com/Abhilash2909/EmployeeManagementSystem) (archived)
+- [Release milestones](MILESTONE_FEATURES.md)
 
 ---
 
@@ -668,8 +668,8 @@ Tech Stack:
 **Go to GitHub.com and create a new repository:**
 
 1. Go to: https://github.com/new
-2. **Repository name**: `EmployeeManagementSystem`
-3. **Description**: `Full-stack Employee Management System with JWT auth, role-based access, and AI features (local LLM)`
+2. **Repository name**: `Worknexus`
+3. **Description**: `Worknexus employee and leave management with JWT auth, role-based access, and AI features`
 4. **Visibility**: Public (for portfolio)
 5. **DO NOT** initialize with README, .gitignore, or license (you already have them)
 6. Click **"Create repository"**

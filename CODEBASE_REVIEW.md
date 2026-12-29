@@ -2,7 +2,7 @@
 
 > Historical reference for the original project. For the current branch, see the [setup guide](README.md), [release plan](EMS_PLAN.md), and [database migration runbook](EMS_backend/docs/database-migrations.md).
 
-# 📊 EMS Codebase Review & Enhancement Recommendations
+# 📊 Worknexus Codebase Review & Enhancement Recommendations
 
 **Reviewed By**: Claude (2+ year backend developer perspective)  
 **Review Date**: January 2025  
@@ -494,7 +494,7 @@ public class WelcomeEmailListener {
 
 **Structure**:
 ```
-EmployeeManagementSystem/
+Worknexus/
 ├── EMS_backend/
 ├── EMS_frontend/
 ├── docker-compose.yml

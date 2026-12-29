@@ -1,6 +1,6 @@
-# PeoplePilot frontend
+# Worknexus frontend
 
-PeoplePilot is the React frontend for EMS. It uses a secured Spring Boot REST API for sign-in, employee and department management, leave, and AI tools. The workspace shows navigation and actions for the signed-in role.
+Worknexus uses React for its frontend. It uses a secured Spring Boot REST API for sign-in, employee and department management, leave, and AI tools. The workspace shows navigation and actions for the signed-in role.
 
 ## Features
 
