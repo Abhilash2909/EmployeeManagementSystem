@@ -48,7 +48,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeDto createEmployee(EmployeeDto dto) {
         if (employeeRepository.existsByEmail(dto.getEmail())) {
-            throw new IllegalArgumentException("Employee already exists with email: " + dto.getEmail());
+            throw new ConflictException("Employee already exists with email: " + dto.getEmail());
         }
         Employee employee = EmployeeMapper.mapToEmployee(dto);
         if (dto.getDepartmentId() != null) {

@@ -2,6 +2,7 @@ package com.abhi.employment.dto;
 
 import com.abhi.employment.enums.EmployeeStatus;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.*;
 import lombok.*;
 
@@ -45,6 +46,9 @@ public class EmployeeDto {
     private LocalDate joiningDate;
 
     private Long departmentId;
+
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private boolean clearDepartment;
 
     private String departmentName;
 

@@ -1,6 +1,6 @@
 # EMS Backend — Learning Guide (Start Here)
 
-> **These notes are for your personal learning only and are excluded from Git** (see `.gitignore` → `docs/learning/`). Edit them freely.
+> These notes are checked into the repository. Follow the [backend README](../../README.md) to run the current branch.
 
 You built this Employee Management System backend, and we just upgraded it from a toy CRUD app into a production-style Spring Boot service. This guide explains **every concept** in the project, from the ground up, assuming you're new to Java backend development.
 

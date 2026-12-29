@@ -81,7 +81,7 @@ This separation is the single most important "senior" habit reflected in this co
 
 ## Where the app starts
 
-The entry point is `@/Users/USER/Documents/MyRepos/EMS/EMS_backend/src/main/java/com/abhi/employment/EmploymentBackendApplication.java`.
+The entry point is `src/main/java/com/abhi/employment/EmploymentBackendApplication.java`.
 
 ```java
 @SpringBootApplication

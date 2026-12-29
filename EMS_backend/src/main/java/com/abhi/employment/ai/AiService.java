@@ -28,6 +28,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -47,6 +48,7 @@ public class AiService {
     private final EmployeeVisibility employeeVisibility;
 
     private static final String VALID_STATUSES = "ACTIVE, INACTIVE, ON_LEAVE, TERMINATED";
+    private static final BigDecimal MAX_SALARY = new BigDecimal("9999999999.99");
 
     // ------------------------------------------------------------------
     // 1. Natural-language search
@@ -68,12 +70,22 @@ public class AiService {
                 """.formatted(VALID_STATUSES);
 
         EmployeeSearchCriteriaDto criteria = openAiClient.searchFilters(system, naturalQuery);
+        if (criteria == null) {
+            throw new AiException("AI returned no search filters.");
+        }
         if ((criteria.getMinSalary() != null || criteria.getMaxSalary() != null)
                 && !employeeVisibility.canSeePrivateFields()) {
             throw new AccessDeniedException("Filtering by salary is not allowed");
         }
 
         EmployeeStatus status = parseStatus(criteria.getStatus());
+        BigDecimal minSalary = normalizeSalary(criteria.getMinSalary());
+        BigDecimal maxSalary = normalizeSalary(criteria.getMaxSalary());
+        if (minSalary != null && maxSalary != null && minSalary.compareTo(maxSalary) > 0) {
+            throw new AiException("AI returned an invalid salary range.");
+        }
+        criteria.setMinSalary(minSalary);
+        criteria.setMaxSalary(maxSalary);
 
         Specification<Employee> spec = EmployeeSpecifications.fromCriteria(criteria, status);
         Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by("id").ascending());
@@ -108,19 +120,8 @@ public class AiService {
     // ------------------------------------------------------------------
 
     @Transactional(readOnly = true)
-    public String chat(String message) {
-        String context = buildWorkforceContext();
-        String system = """
-                You are an HR assistant for an Employee Management System.
-                Answer the user's question using ONLY the workforce data provided below.
-                If the data does not contain the answer, say so honestly and do not make up names or numbers.
-                Be concise and professional.
-
-                === WORKFORCE DATA ===
-                %s
-                """.formatted(context);
-
-        return openAiClient.chat(system, message);
+    public String assistantContext() {
+        return statsToReadableString(computeStatistics());
     }
 
     // ------------------------------------------------------------------
@@ -153,20 +154,29 @@ public class AiService {
     // Helpers
     // ------------------------------------------------------------------
 
-    private EmployeeStatus parseStatus(String raw) {
-        if (raw == null || raw.isBlank()) {
+    private static EmployeeStatus parseStatus(String raw) {
+        if (raw == null) {
             return null;
         }
         try {
-            return EmployeeStatus.valueOf(raw.trim().toUpperCase().replace(' ', '_'));
+            return EmployeeStatus.valueOf(raw.strip().toUpperCase(Locale.ROOT).replace(' ', '_'));
         } catch (IllegalArgumentException e) {
-            return null; // ignore an unrecognized status rather than failing the search
+            throw new AiException("AI returned an invalid employee status.");
         }
     }
 
-    private String buildWorkforceContext() {
-        Map<String, Object> stats = computeStatistics();
-        return statsToReadableString(stats);
+    private static BigDecimal normalizeSalary(BigDecimal value) {
+        if (value == null) {
+            return null;
+        }
+        if (value.signum() < 0 || value.compareTo(MAX_SALARY) > 0) {
+            throw new AiException("AI returned an invalid salary range.");
+        }
+        BigDecimal amount = value.stripTrailingZeros();
+        if (amount.scale() > 2) {
+            throw new AiException("AI returned an invalid salary range.");
+        }
+        return amount.scale() < 0 ? amount.setScale(0) : amount;
     }
 
     private Map<String, Object> computeStatistics() {

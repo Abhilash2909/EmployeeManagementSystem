@@ -21,9 +21,25 @@ const ListAccountComponent = () => {
 
   useEffect(() => {
     fetchAccounts()
-    listEmployees({ pageNo: 0, pageSize: 1000, sortBy: 'firstName', sortDir: 'asc' })
-      .then((response) => setEmployees(response.data.content || []))
-      .catch(showError('Could not load employees'))
+    let active = true
+    async function loadEmployees() {
+      const params = { pageSize: 100, sortBy: 'id', sortDir: 'asc' }
+      const employees = []
+      let pageNo = 0
+      try {
+        while (active) {
+          const { data } = await listEmployees({ ...params, pageNo })
+          employees.push(...data.content)
+          pageNo += 1
+          if (pageNo >= data.totalPages) break
+        }
+        if (active) setEmployees(employees)
+      } catch (error) {
+        if (active) showError('Could not load employees')(error)
+      }
+    }
+    loadEmployees()
+    return () => { active = false }
   }, [fetchAccounts, showError])
 
   // Suggest the employee with the same email; the admin still has to confirm it

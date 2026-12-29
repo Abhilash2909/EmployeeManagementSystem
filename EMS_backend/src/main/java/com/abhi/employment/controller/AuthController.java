@@ -1,6 +1,7 @@
 package com.abhi.employment.controller;
 
 import com.abhi.employment.dto.JwtResponseDto;
+import com.abhi.employment.exception.ConflictException;
 import com.abhi.employment.dto.LoginRequestDto;
 import com.abhi.employment.dto.RegisterRequestDto;
 import com.abhi.employment.entity.User;
@@ -36,12 +37,10 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<String> register(@Valid @RequestBody RegisterRequestDto request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Username is already taken");
+            throw new ConflictException("Username is already taken");
         }
         if (userRepository.existsByEmail(request.getEmail())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Email is already registered");
+            throw new ConflictException("Email is already registered");
         }
 
         User user = User.builder()

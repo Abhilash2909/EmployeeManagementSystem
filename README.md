@@ -1,10 +1,10 @@
 # 🏢 Employee Management System (EMS)
 
-A full-stack enterprise application for managing employees and departments, featuring **JWT authentication**, **role-based access control**, and **AI-powered features** using the OpenAI Responses API.
+A full-stack employee and leave management application with **JWT authentication**, **role-based access control**, and optional **AI features** backed by OpenAI or Groq.
 
 <div align="center">
 
-[![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://openjdk.org/)
+[![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://openjdk.org/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.1-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev/)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -25,9 +25,9 @@ A full-stack enterprise application for managing employees and departments, feat
 - 📄 **Advanced Search** - Multi-criteria filtering (name, dept, status, salary)
 - 📈 **Audit Trail** - Automatic timestamps for all records
 
-### AI-Powered Features (Optional OpenAI API)
+### AI-Powered Features (Optional OpenAI or Groq)
 - 🔍 **Natural Language Search** - "Show me active engineers earning over 80k"
-- 💬 **HR Assistant Chatbot** - Ask questions about workforce statistics  
+- 💬 **HR Assistant** - Ask about workforce statistics, your leave balance, or the cited leave policy. Preview a leave request and confirm the exact dates before submitting.
 - 📊 **Workforce Insights** - AI-generated analytics and recommendations
 
 ### Developer Experience
@@ -66,7 +66,7 @@ New accounts cannot log in until an admin approves them on the Accounts page and
 ### Option 2: Local Development
 
 #### Prerequisites
-- Java 17+ | Node.js 18+ | MySQL 8.0 | OpenAI (for AI features)
+- Java 21+ | Node.js 18+ | MySQL 8.0 | OpenAI or Groq for optional AI features
 
 #### Backend Setup
 ```bash
@@ -78,25 +78,25 @@ cp .env.example .env  # Configure MySQL credentials, JWT_SECRET and optional EMS
 #### Frontend Setup
 ```bash
 cd EMS_frontend
-npm install
+npm ci
 npm run dev
 ```
 
 #### AI Features Setup (Optional)
-Follow [OpenAI setup](OPENAI_SETUP.md). The key belongs on the backend. Use synthetic data only.
+Follow the [AI provider setup](OPENAI_SETUP.md) to select OpenAI or Groq. The key belongs on the backend. Use synthetic data only.
 
 ---
 
 ## 🛠️ Tech Stack
 
 ### Backend
-- **Language**: Java 17
+- **Language**: Java 21
 - **Framework**: Spring Boot 3.3.1 (Web, Data JPA, Security, Validation)
 - **Authentication**: JWT (jjwt 0.12) + BCrypt
 - **Database**: MySQL 8.0 (H2 for tests)
 - **ORM**: Hibernate / JPA
 - **API Docs**: SpringDoc OpenAPI / Swagger
-- **AI/LLM**: OpenAI Responses API
+- **AI/LLM**: Responses API through OpenAI or Groq
 - **Build**: Maven 3.9+
 - **Testing**: JUnit 5, Mockito, AssertJ
 
@@ -109,7 +109,8 @@ Follow [OpenAI setup](OPENAI_SETUP.md). The key belongs on the backend. Use synt
 
 ### DevOps
 - Docker & Docker Compose
-- Flyway (planned)
+- Flyway schema migrations
+- GitHub Actions for backend tests and packaging, frontend lint and build, and Docker image builds on `main`
 - Spring Boot Actuator (planned)
 
 ---
@@ -158,6 +159,9 @@ React Frontend (Port 3000)
 | [10-ai-features](EMS_backend/docs/learning/10-ai-features.md) | How the AI features work |
 
 ### Additional Documentation
+- **[Milestone feature map](MILESTONE_FEATURES.md)** - Planned features and acceptance checks for all six EMS 2.0 milestones
+- **[Browser testing guide](UI_TEST_GUIDE.md)** - Test the directory, accounts, AI, and leave from the UI
+- **[Local setup and Compose](LOCAL_SETUP.md)** - Configure MySQL, the backend, and frontend, then run an end-to-end test
 - **[CODEBASE_REVIEW.md](CODEBASE_REVIEW.md)** - Expert code review & enhancement suggestions
 - **[ENHANCEMENT_ROADMAP.md](ENHANCEMENT_ROADMAP.md)** - Step-by-step implementation guide
 - **[GITHUB_SETUP_GUIDE.md](GITHUB_SETUP_GUIDE.md)** - Complete Git/GitHub walkthrough
@@ -186,7 +190,7 @@ React Frontend (Port 3000)
 - `PUT /api/departments/{id}` - Update (Admin only)
 - `DELETE /api/departments/{id}` - Delete (Admin only)
 
-### AI Features (Authenticated, requires OpenAI)
+### AI Features (Authenticated)
 - `POST /api/ai/search` - Natural language search (All roles)
 - `POST /api/ai/chat` - HR assistant chatbot (All roles)
 - `GET /api/ai/insights` - Workforce analytics (Admin, Manager)
@@ -248,7 +252,7 @@ docker-compose up --build
 ✅ Exception handling & validation  
 ✅ React context & protected routes  
 ✅ Docker containerization  
-✅ Hosted AI integration (OpenAI)
+✅ Hosted AI integration with OpenAI or Groq
 ✅ OpenAPI / Swagger documentation  
 
 ---
@@ -280,7 +284,7 @@ MIT License - see [LICENSE](LICENSE) file for details.
 - JWT authentication
 - Role-based access control
 - CRUD operations
-- AI features with OpenAI
+- AI features with OpenAI or Groq
 - Comprehensive documentation
 
 ### 🔄 Phase 2 (In Progress)

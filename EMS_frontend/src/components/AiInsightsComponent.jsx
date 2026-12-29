@@ -39,10 +39,10 @@ const AiInsightsComponent = () => {
           {loading ? 'Analyzing…' : 'Generate Insights'}
         </button>
       </div>
-      <p className="text-muted">OpenAI receives department names and workforce counts to generate this report.</p>
+      <p className="text-muted">The configured AI provider receives department names and workforce counts to generate this report.</p>
 
       {error && <div className="alert alert-danger">{error}</div>}
-      {loading && <div className="text-muted">OpenAI is thinking… this can take a moment.</div>}
+      {loading && <div className="text-muted">Generating insights…</div>}
 
       {data && (
         <>

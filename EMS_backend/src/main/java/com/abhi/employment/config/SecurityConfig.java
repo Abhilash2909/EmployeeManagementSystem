@@ -40,11 +40,15 @@ public class SecurityConfig {
     private List<String> allowedOrigins;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+            @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
+            org.springframework.web.servlet.HandlerExceptionResolver errors) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .exceptionHandling(ex -> ex.authenticationEntryPoint(authEntryPoint))
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(authEntryPoint)
+                        .accessDeniedHandler((request, response, denied) ->
+                                errors.resolveException(request, response, null, denied)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
@@ -52,6 +56,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/accounts/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/employees/**").hasAnyRole("ADMIN", "MANAGER", "EMPLOYEE")
                         .requestMatchers(HttpMethod.GET, "/api/departments/**").hasAnyRole("ADMIN", "MANAGER", "EMPLOYEE")
+                        .requestMatchers(HttpMethod.GET, "/api/ai/leave/policy/source/v1").permitAll()
                         .requestMatchers("/api/employees/**").hasAnyRole("ADMIN", "MANAGER")
                         .requestMatchers("/api/departments/**").hasRole("ADMIN")
                         .requestMatchers("/api/ai/insights").hasAnyRole("ADMIN", "MANAGER")

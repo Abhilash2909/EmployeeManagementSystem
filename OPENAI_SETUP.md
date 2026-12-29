@@ -1,31 +1,41 @@
-# EMS with OpenAI
+# EMS with OpenAI or Groq
 
-Use the full EMS-OpenAI.zip on its own. If you already have Milestone 1, you can instead apply EMS-OpenAI.patch from that project root. Run `git apply --check ../EMS-OpenAI.patch` first, then `git apply ../EMS-OpenAI.patch` if the check succeeds. Keep your existing private configuration.
+Follow the [project setup](README.md) first. EMS uses the Responses API and selects one provider at startup.
 
 ## Enable the model
 
 1. For a local Spring Boot launch, edit EMS_backend/.env. For root Docker Compose, edit the root .env. Copy the corresponding .env.example only if no .env exists. Retain the database and JWT settings from EMS_PLAN.md.
-2. Add the following settings. Enter the private key after the first equals sign on your computer. Alternatively, configure these variables in your backend IDE run configuration.
+2. Choose a provider and set its key in the backend environment. For Groq:
 
 ```dotenv
-OPENAI_API_KEY=
-OPENAI_MODEL=gpt-5.4-mini
-OPENAI_TIMEOUT_SECONDS=45
+EMS_AI_PROVIDER=groq
+GROQ_API_KEY=
+GROQ_MODEL=openai/gpt-oss-20b
+EMS_AI_TIMEOUT_SECONDS=45
 ```
 
-3. Restart Spring Boot from EMS_backend using `.\mvnw.cmd spring-boot:run` on Windows or `./mvnw spring-boot:run` on Linux. For Compose, run `docker compose up -d --build backend frontend` from the root. Use the existing frontend setup for local development.
-4. Sign in. Try “Show active employees in Engineering” with synthetic data, then ask “How many employees are active?” in chat. With an admin or manager account, select Generate Insights. Each request can incur API charges.
+For OpenAI:
 
-Use a model that supports the Responses API and strict structured outputs. Get a project key from [OpenAI](https://platform.openai.com/api-keys). Keep it out of chat, screenshots, Git, .env.example and all frontend settings.
+```dotenv
+EMS_AI_PROVIDER=openai
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-5.4-mini
+EMS_AI_TIMEOUT_SECONDS=45
+```
+
+3. Restart Spring Boot from EMS_backend using `mvn spring-boot:run` on Windows or `./mvnw spring-boot:run` on Linux. For Compose, run `docker compose up -d --build backend frontend` from the root.
+4. Sign in with synthetic accounts. Try “Show active employees in Engineering” in AI Search. In HR Assistant, test a policy question and a leave preview with explicit dates. As admin or manager, select Generate Insights.
+
+Use a model that supports the Responses API and strict structured outputs. Keep keys from [OpenAI](https://platform.openai.com/api-keys) or [Groq](https://console.groq.com/keys) in the ignored backend environment. Each provider applies its own quotas and billing. [Groq Responses API](https://console.groq.com/docs/responses-api)
 
 ## Data and cost boundaries
 
 - Search sends the typed query and filter instructions. EMS runs the resulting filters against its own database.
-- Chat sends typed text plus aggregate counts by status, department and tenure. Insights sends counts. Department names are included. Database salary aggregates and individual employee records are excluded from generated model context. Anything entered manually is still sent.
+- Chat sends typed text plus aggregate counts by status, department and tenure. Insights sends counts. Department names are included. Database salary aggregates, individual employee records, and personal leave balances are excluded from generated model context. Anything entered manually is still sent.
 - The request sets store to false. This does not guarantee zero provider retention. Use synthetic records only. In the directory and AI search, employees see only their own salary and phone.
 - Approved users can run billable requests without a per-user limit. Set usage alerts and add server-side limits before exposing the app externally.
-- To disable AI, remove the key from the backend environment and restart. A missing key, denied access, quota limit or provider outage produces HTTP 503 for AI features. Check the message before retrying. Other EMS functionality remains available.
+- To disable model calls, clear the selected provider's key and restart. Model-backed actions show a controlled error for a missing key, access failure, quota limit, or provider outage. In HR Assistant, the direct balance, policy, dates, and confirmation actions keep working.
 
 ## Verification
 
-Run the backend Maven tests and frontend lint and build. Automated provider tests use mocked responses. A real request requires your own account, API access and billing configuration.
+Run the backend Maven tests and frontend lint and build. Automated provider tests use controlled responses. See the [browser test guide](UI_TEST_GUIDE.md#hr-assistant-and-leave-confirmation). Live requests require your own account, API access, and billing configuration.

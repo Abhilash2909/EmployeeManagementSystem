@@ -26,8 +26,8 @@ public class JwtAuthEntryPoint implements AuthenticationEntryPoint {
         Map<String, Object> body = new HashMap<>();
         body.put("status", HttpServletResponse.SC_UNAUTHORIZED);
         body.put("error", "Unauthorized");
-        body.put("message", authException.getMessage());
-        body.put("path", request.getServletPath());
+        body.put("message", "Sign in to access this resource.");
+        body.put("path", request.getRequestURI());
         body.put("timestamp", LocalDateTime.now().toString());
 
         new ObjectMapper().writeValue(response.getOutputStream(), body);

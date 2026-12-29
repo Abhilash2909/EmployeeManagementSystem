@@ -1,5 +1,6 @@
 package com.abhi.employment.service.impl;
 
+import com.abhi.employment.exception.ConflictException;
 import com.abhi.employment.dto.DepartmentDto;
 import com.abhi.employment.entity.Department;
 import com.abhi.employment.exception.ResourceNotFoundException;
@@ -24,7 +25,7 @@ public class DepartmentServiceImpl implements DepartmentService {
     @Override
     public DepartmentDto createDepartment(DepartmentDto departmentDto) {
         if (departmentRepository.existsByNameIgnoreCase(departmentDto.getName())) {
-            throw new IllegalArgumentException("Department already exists with name: " + departmentDto.getName());
+            throw new ConflictException("Department already exists with name: " + departmentDto.getName());
         }
         Department department = DepartmentMapper.mapToDepartment(departmentDto);
         Department saved = departmentRepository.save(department);
@@ -67,7 +68,7 @@ public class DepartmentServiceImpl implements DepartmentService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Department does not exist with the given id: " + departmentId));
         if (employeeRepository.existsByDepartmentId(departmentId)) {
-            throw new IllegalArgumentException(
+            throw new ConflictException(
                     "Department still has employees. Reassign or delete them first.");
         }
         departmentRepository.delete(department);

@@ -1,6 +1,6 @@
-# EMS Frontend
+# PeoplePilot frontend
 
-React single-page app for the Employee Management System. It talks to the Spring Boot backend over a secured REST API using **JWT authentication**, with **role-based UI**, employee/department management, search, filtering, and pagination.
+PeoplePilot is the React frontend for EMS. It uses a secured Spring Boot REST API for sign-in, employee and department management, leave, and AI tools. The workspace shows navigation and actions for the signed-in role.
 
 ## Features
 
@@ -11,7 +11,7 @@ React single-page app for the Employee Management System. It talks to the Spring
 - **Department management** — admin-only CRUD
 - **Search, filter & pagination** — on the employee list (keyword, department, status)
 - **Server-side validation surfacing** — backend field errors shown inline
-- **AI features (OpenAI Responses API)** — natural-language employee search, HR assistant chatbot, and workforce insights
+- **AI features (OpenAI or Groq)** — natural-language employee search, HR assistant chatbot, and workforce insights
 
 ## Project Structure
 
@@ -55,17 +55,23 @@ cp .env.example .env
 
 ### Run
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 Open http://localhost:3000.
+
+Run `npm run lint` and `npm run build` to verify frontend changes. The [demo checklist](../EMS_PLAN.md#milestone-4-working-demo) covers account approval, directory edits, pagination and error handling.
+
+Open **My Leave** as a linked employee or manager, **Leave Reviews** as an assigned manager, or **Leave Assignments** as admin. The [UI testing guide](../UI_TEST_GUIDE.md) covers the leave workflow and existing screens.
+
+Open **HR Assistant** to ask about leave or the workforce. Linked employees and managers can also choose dates directly, inspect the preview, and select **Confirm leave request**. The direct leave actions remain available when the model is unavailable.
 
 ### Optional initial admin login
 - **username:** `admin`
 - **password:** `your configured EMS_ADMIN_PASSWORD`
 
 ### AI features
-See [backend OpenAI setup](../OPENAI_SETUP.md). Never set an API key in React.
+See [backend AI provider setup](../OPENAI_SETUP.md). Never set an API key in React.
 
 ## Tech Stack
 

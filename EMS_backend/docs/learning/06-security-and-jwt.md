@@ -111,6 +111,7 @@ http
      .requestMatchers("/swagger-ui/**", "/api-docs/**").permitAll()
      .requestMatchers(GET, "/api/employees/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
      .requestMatchers("/api/employees/**").hasAnyRole("ADMIN","MANAGER")  // POST/PUT/DELETE
+     .requestMatchers(GET, "/api/departments/**").hasAnyRole("ADMIN","MANAGER","EMPLOYEE")
      .requestMatchers("/api/departments/**").hasRole("ADMIN")
      .anyRequest().authenticated())
   .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
@@ -119,7 +120,7 @@ Read it top-down — the first matching rule wins:
 - Auth + Swagger endpoints: open to everyone.
 - **Reading** employees: any logged-in role.
 - **Writing** employees: only ADMIN or MANAGER.
-- Departments: ADMIN only.
+- Departments: approved users can read. Only admins can write.
 - Everything else: must be authenticated.
 
 `.addFilterBefore(...)` plugs our JWT filter into the chain *before* the username/password filter.
@@ -138,9 +139,9 @@ Browsers block cross-origin requests by default. The React app runs on `localhos
 ## End-to-end summary
 
 ```
-Register → password hashed (BCrypt) → user saved
+Register → password hashed (BCrypt) → account saved pending admin approval
 Login    → credentials checked → signed JWT returned
-Request  → JwtAuthenticationFilter validates token → SecurityContext set
+Request  → JwtAuthenticationFilter validates token and checks the account is enabled → SecurityContext set
           → SecurityConfig rules check the user's role for that URL/method
           → allowed: controller runs;  denied: 401/403 JSON
 ```

@@ -68,6 +68,17 @@ class EmployeeServiceImplTest {
     }
 
     @Test
+    void updateEmployee_preservesDepartmentUnlessExplicitlyCleared() {
+        employee.setDepartment(Department.builder().id(7L).name("Engineering").build());
+        when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee));
+        when(employeeRepository.save(employee)).thenReturn(employee);
+
+        assertThat(employeeService.updateEmployee(1L, employeeDto).getDepartmentId()).isEqualTo(7L);
+        employeeDto.setClearDepartment(true);
+        assertThat(employeeService.updateEmployee(1L, employeeDto).getDepartmentId()).isNull();
+    }
+
+    @Test
     void createEmployee_shouldSaveAndReturnDto() {
         when(employeeRepository.existsByEmail(employeeDto.getEmail())).thenReturn(false);
         when(employeeRepository.save(any(Employee.class))).thenReturn(employee);

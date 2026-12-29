@@ -1,5 +1,6 @@
 package com.abhi.employment.service.impl;
 
+import com.abhi.employment.exception.ConflictException;
 import com.abhi.employment.dto.EmployeeDto;
 import com.abhi.employment.dto.PagedResponseDto;
 import com.abhi.employment.entity.Department;
@@ -35,7 +36,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public EmployeeDto createEmployee(EmployeeDto employeeDto) {
         if (employeeRepository.existsByEmail(employeeDto.getEmail())) {
-            throw new IllegalArgumentException(
+            throw new ConflictException(
                     "Employee already exists with email: " + employeeDto.getEmail());
         }
         Employee employee = EmployeeMapper.mapToEmployee(employeeDto);
@@ -63,6 +64,10 @@ public class EmployeeServiceImpl implements EmployeeService {
             int pageNo, int pageSize, String sortBy, String sortDir,
             String keyword, Long departmentId, EmployeeStatus status) {
 
+        if (pageNo < 0 || pageSize < 1 || pageSize > 100 || (long) pageNo * pageSize > Integer.MAX_VALUE
+                || !("asc".equalsIgnoreCase(sortDir) || "desc".equalsIgnoreCase(sortDir))) {
+            throw new IllegalArgumentException("Invalid pagination or sort direction");
+        }
         employeeVisibility.requireSortAccess(sortBy);
         Sort sort = sortDir.equalsIgnoreCase(Sort.Direction.DESC.name())
                 ? Sort.by(sortBy).descending()
@@ -96,7 +101,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         if (!employee.getEmail().equalsIgnoreCase(updatedEmployee.getEmail())
                 && employeeRepository.existsByEmail(updatedEmployee.getEmail())) {
-            throw new IllegalArgumentException(
+            throw new ConflictException(
                     "Email already in use: " + updatedEmployee.getEmail());
         }
 
@@ -112,6 +117,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setJoiningDate(updatedEmployee.getJoiningDate());
         if (updatedEmployee.getDepartmentId() != null) {
             employee.setDepartment(resolveDepartment(updatedEmployee.getDepartmentId()));
+        } else if (updatedEmployee.isClearDepartment()) {
+            employee.setDepartment(null);
         }
 
         Employee updatedEmployeeObj = employeeRepository.save(employee);

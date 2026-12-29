@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { register } from "../services/AuthService";
+import AuthLayout from "./AuthLayout";
 
 const RegisterComponent = () => {
   const [form, setForm] = useState({
@@ -32,62 +33,60 @@ const RegisterComponent = () => {
   };
 
   return (
-    <div className="container">
-      <div className="row">
-        <div className="card col-md-5 offset-md-3 mt-5">
-          <h2 className="text-center mt-3">Register</h2>
-          <div className="card-body">
-            {error && <div className="alert alert-danger">{error}</div>}
-            {success && <div className="alert alert-success">{success}</div>}
-            <form onSubmit={handleSubmit}>
-              <div className="form-group mb-3">
-                <label className="form-label">Username</label>
-                <input
-                  type="text"
-                  name="username"
-                  className="form-control"
-                  placeholder="Enter username"
-                  value={form.username}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <div className="form-group mb-3">
-                <label className="form-label">Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  className="form-control"
-                  placeholder="Enter email"
-                  value={form.email}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <div className="form-group mb-3">
-                <label className="form-label">Password</label>
-                <input
-                  type="password"
-                  name="password"
-                  className="form-control"
-                  placeholder="At least 6 characters"
-                  value={form.password}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-              <p className="text-muted">An administrator approves new accounts before first login.</p>
-              <button type="submit" className="btn btn-success w-100" disabled={loading}>
-                {loading ? "Creating account..." : "Register"}
-              </button>
-            </form>
-            <p className="text-center mt-3">
-              Already have an account? <Link to="/login">Login</Link>
-            </p>
-          </div>
+    <AuthLayout title="Register">
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {success && <div className="alert alert-success" role="status">{success}</div>}
+      <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="register-username">Username</label>
+          <input
+            id="register-username"
+            type="text"
+            name="username"
+            className="form-control"
+            autoComplete="username"
+            value={form.username}
+            onChange={handleChange}
+            required
+          />
         </div>
-      </div>
-    </div>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="register-email">Email</label>
+          <input
+            id="register-email"
+            type="email"
+            name="email"
+            className="form-control"
+            autoComplete="email"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+        </div>
+        <div className="mb-3">
+          <label className="form-label" htmlFor="register-password">Password</label>
+          <input
+            id="register-password"
+            type="password"
+            name="password"
+            className="form-control"
+            autoComplete="new-password"
+            aria-describedby="register-password-hint"
+            value={form.password}
+            onChange={handleChange}
+            required
+          />
+          <div id="register-password-hint" className="form-text">At least 6 characters.</div>
+        </div>
+        <p className="text-muted small">An administrator approves new accounts before first login.</p>
+        <button type="submit" className="btn btn-primary w-100" disabled={loading}>
+          {loading ? "Creating account..." : "Register"}
+        </button>
+      </form>
+      <p className="auth-form-link">
+        Already have an account? <Link to="/login">Login</Link>
+      </p>
+    </AuthLayout>
   );
 };
 
