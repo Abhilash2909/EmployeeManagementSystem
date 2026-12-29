@@ -22,20 +22,30 @@ const EmployeeComponent = () => {
   const [departments, setDepartments] = useState([])
   const [errors, setErrors] = useState({})
   const [apiError, setApiError] = useState('')
+  const [departmentError, setDepartmentError] = useState('')
+  const [departmentsLoaded, setDepartmentsLoaded] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [loadedId, setLoadedId] = useState()
 
   const { id } = useParams()
   const navigator = useNavigate()
 
   useEffect(() => {
     listDepartments()
-      .then((response) => setDepartments(response.data))
-      .catch((error) => console.error(error))
+      .then((response) => {
+        setDepartments(response.data)
+        setDepartmentsLoaded(true)
+      })
+      .catch((error) => setDepartmentError(error.response?.data?.message || 'Could not load departments.'))
   }, [])
 
   useEffect(() => {
+    let active = true
+    setLoadError('')
     if (id) {
       getEmployee(id)
         .then((response) => {
+          if (!active) return
           const e = response.data
           setForm({
             firstName: e.firstName || '',
@@ -48,10 +58,16 @@ const EmployeeComponent = () => {
             joiningDate: e.joiningDate || '',
             departmentId: e.departmentId ?? '',
           })
+          setLoadedId(id)
         })
-        .catch((error) => console.error(error))
+        .catch((error) => {
+          if (active) setLoadError(error.response?.data?.message || 'Could not load the employee.')
+        })
     }
+    return () => { active = false }
   }, [id])
+
+  const canSubmit = departmentsLoaded && (!id || loadedId === id)
 
   const handleChange = (e) =>
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -67,11 +83,13 @@ const EmployeeComponent = () => {
       status: form.status,
       joiningDate: form.joiningDate || null,
       departmentId: form.departmentId === '' ? null : Number(form.departmentId),
+      ...(id && form.departmentId === '' ? { clearDepartment: true } : {}),
     }
   }
 
   function saveOrUpdateEmployee(e) {
     e.preventDefault()
+    if (!canSubmit) return
     setApiError('')
 
     if (!validateForm()) return
@@ -107,8 +125,12 @@ const EmployeeComponent = () => {
         <div className="card col-md-8 offset-md-2">
           <h2 className="text-center mt-3">{id ? 'Update Employee' : 'Add Employee'}</h2>
           <div className="card-body">
-            {apiError && <div className="alert alert-danger">{apiError}</div>}
+            {(loadError || departmentError || apiError) && (
+              <div role="alert" className="alert alert-danger">{loadError || departmentError || apiError}</div>
+            )}
+            {!canSubmit && !loadError && !departmentError && <p role="status">Loading employee form…</p>}
             <form onSubmit={saveOrUpdateEmployee}>
+              <fieldset disabled={!canSubmit}>
               <div className="row">
                 <div className="form-group mb-3 col-md-6">
                   <label className="form-label">First Name</label>
@@ -182,6 +204,7 @@ const EmployeeComponent = () => {
                   <label className="form-label">Salary</label>
                   <input
                     type="number"
+                    step="0.01"
                     name="salary"
                     placeholder="e.g. 75000"
                     value={form.salary}
@@ -234,7 +257,8 @@ const EmployeeComponent = () => {
                 </div>
               </div>
 
-              <button type="submit" className="btn btn-success">Submit</button>
+              </fieldset>
+              <button type="submit" className="btn btn-success" disabled={!canSubmit}>Submit</button>
               <button
                 type="button"
                 className="btn btn-secondary ms-2"

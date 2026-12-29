@@ -47,7 +47,7 @@ Each service acts as a facade over multiple repositories/operations, exposing si
 As the app grows, split big services into focused ones (e.g. `EmployeeQueryService` vs `EmployeeCommandService`) — a step toward **CQRS** (Command Query Responsibility Segregation).
 
 ### B. Specification Pattern (dynamic queries)
-Right now `searchEmployees` is one `@Query`. For many optional filters, Spring Data's **`Specification<T>`** lets you compose query predicates programmatically — cleaner than giant JPQL strings.
+The directory uses a JPQL query for its filters. AI employee search uses Spring Data specifications to compose its optional filters.
 
 ### C. Factory Pattern
 If creating an `Employee` involved branching logic (e.g. different defaults per role/department), a factory method/class would encapsulate that.

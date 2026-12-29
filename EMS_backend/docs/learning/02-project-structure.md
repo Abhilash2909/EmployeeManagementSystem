@@ -21,7 +21,7 @@ com/abhi/employment/
 Holds `@Configuration` classes — these define **beans** (objects Spring manages) and app-wide setup.
 - `SecurityConfig.java` — the security rules (which URLs need which roles, password encoder, the filter chain).
 - `OpenApiConfig.java` — configures Swagger UI and tells it about JWT auth.
-- `DataInitializer.java` — seeds a default `admin` user on first startup so you can log in.
+- `DataInitializer.java` creates a local admin when `EMS_ADMIN_PASSWORD` is supplied and the admin account does not exist.
 
 ## controller/
 The **web layer**. Each class is annotated `@RestController` and maps URLs to methods.

@@ -13,7 +13,7 @@ const AiInsightsComponent = () => {
     aiInsights()
       .then((response) => setData(response.data))
       .catch((err) => {
-        setError(err.response?.data?.message || 'Could not generate insights. Is Ollama running?')
+        setError(err.response?.data?.message || 'Could not generate insights.')
       })
       .finally(() => setLoading(false))
   }
@@ -39,10 +39,10 @@ const AiInsightsComponent = () => {
           {loading ? 'Analyzing…' : 'Generate Insights'}
         </button>
       </div>
-      <p className="text-muted">AI-generated analysis of workforce composition and attrition risk.</p>
+      <p className="text-muted">The configured AI provider receives department names and workforce counts to generate this report.</p>
 
       {error && <div className="alert alert-danger">{error}</div>}
-      {loading && <div className="text-muted">The local model is thinking… this can take a moment.</div>}
+      {loading && <div className="text-muted">Generating insights…</div>}
 
       {data && (
         <>

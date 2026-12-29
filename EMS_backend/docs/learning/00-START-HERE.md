@@ -1,6 +1,6 @@
 # EMS Backend — Learning Guide (Start Here)
 
-> **These notes are for your personal learning only and are excluded from Git** (see `.gitignore` → `docs/learning/`). Edit them freely.
+> These notes are checked into the repository. Follow the [backend README](../../README.md) to run the current branch.
 
 You built this Employee Management System backend, and we just upgraded it from a toy CRUD app into a production-style Spring Boot service. This guide explains **every concept** in the project, from the ground up, assuming you're new to Java backend development.
 
@@ -19,7 +19,7 @@ Read in order. Each file builds on the previous one.
 | 7 | `07-validation-and-errors.md` | Bean Validation, global exception handling |
 | 8 | `08-design-patterns.md` | Patterns used here + ones you can add |
 | 9 | `09-glossary.md` | Quick definitions of every term/annotation |
-| 10 | `10-ai-features.md` | The 3 AI features (local Ollama LLM) explained |
+| 10 | `10-ai-features.md` | The 3 AI features (OpenAI) explained |
 
 ## The 60-second mental model
 

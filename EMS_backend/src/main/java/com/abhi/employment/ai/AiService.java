@@ -10,12 +10,14 @@ import com.abhi.employment.enums.EmployeeStatus;
 import com.abhi.employment.mapper.EmployeeMapper;
 import com.abhi.employment.repository.EmployeeRepository;
 import com.abhi.employment.repository.EmployeeSpecifications;
+import com.abhi.employment.security.EmployeeVisibility;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,12 +28,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
  * Orchestrates the three AI features by combining database data with the
- * local LLM (via {@link OllamaClient}):
+ * hosted model (via {@link OpenAiClient}):
  *  1. Natural-language employee search
  *  2. HR assistant chat
  *  3. Workforce / attrition insights
@@ -40,10 +43,12 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class AiService {
 
-    private final OllamaClient ollamaClient;
+    private final OpenAiClient openAiClient;
     private final EmployeeRepository employeeRepository;
+    private final EmployeeVisibility employeeVisibility;
 
     private static final String VALID_STATUSES = "ACTIVE, INACTIVE, ON_LEAVE, TERMINATED";
+    private static final BigDecimal MAX_SALARY = new BigDecimal("9999999999.99");
 
     // ------------------------------------------------------------------
     // 1. Natural-language search
@@ -54,7 +59,7 @@ public class AiService {
         String system = """
                 You convert a recruiter's natural-language request into a JSON search filter
                 for an employee database. Respond with ONLY a JSON object, no prose.
-                The JSON must use exactly these optional keys (omit a key or use null if not mentioned):
+                The JSON must use exactly these keys (use null if not mentioned):
                   "keyword": free-text name/email term,
                   "departmentName": a department name (e.g. "Engineering"),
                   "designation": a job title (e.g. "Software Engineer", "Manager"),
@@ -64,10 +69,23 @@ public class AiService {
                 Do not invent values that the user did not imply.
                 """.formatted(VALID_STATUSES);
 
-        EmployeeSearchCriteriaDto criteria = ollamaClient.chatForObject(
-                system, naturalQuery, EmployeeSearchCriteriaDto.class);
+        EmployeeSearchCriteriaDto criteria = openAiClient.searchFilters(system, naturalQuery);
+        if (criteria == null) {
+            throw new AiException("AI returned no search filters.");
+        }
+        if ((criteria.getMinSalary() != null || criteria.getMaxSalary() != null)
+                && !employeeVisibility.canSeePrivateFields()) {
+            throw new AccessDeniedException("Filtering by salary is not allowed");
+        }
 
         EmployeeStatus status = parseStatus(criteria.getStatus());
+        BigDecimal minSalary = normalizeSalary(criteria.getMinSalary());
+        BigDecimal maxSalary = normalizeSalary(criteria.getMaxSalary());
+        if (minSalary != null && maxSalary != null && minSalary.compareTo(maxSalary) > 0) {
+            throw new AiException("AI returned an invalid salary range.");
+        }
+        criteria.setMinSalary(minSalary);
+        criteria.setMaxSalary(maxSalary);
 
         Specification<Employee> spec = EmployeeSpecifications.fromCriteria(criteria, status);
         Pageable pageable = PageRequest.of(pageNo, pageSize, Sort.by("id").ascending());
@@ -76,6 +94,7 @@ public class AiService {
         List<EmployeeDto> content = page.getContent().stream()
                 .map(EmployeeMapper::mapToEmployeeDto)
                 .collect(Collectors.toList());
+        employeeVisibility.hidePrivateFields(content);
 
         PagedResponseDto<EmployeeDto> results = PagedResponseDto.<EmployeeDto>builder()
                 .content(content)
@@ -101,19 +120,8 @@ public class AiService {
     // ------------------------------------------------------------------
 
     @Transactional(readOnly = true)
-    public String chat(String message) {
-        String context = buildWorkforceContext();
-        String system = """
-                You are an HR assistant for an Employee Management System.
-                Answer the user's question using ONLY the workforce data provided below.
-                If the data does not contain the answer, say so honestly and do not make up names or numbers.
-                Be concise and professional.
-
-                === WORKFORCE DATA ===
-                %s
-                """.formatted(context);
-
-        return ollamaClient.chat(system, message, false);
+    public String assistantContext() {
+        return statsToReadableString(computeStatistics());
     }
 
     // ------------------------------------------------------------------
@@ -124,7 +132,7 @@ public class AiService {
     public AiInsightsResponseDto insights() {
         Map<String, Object> stats = computeStatistics();
         String system = """
-                You are a workforce analytics assistant. Based ONLY on the JSON statistics provided,
+                You are a workforce analytics assistant. Based ONLY on the aggregate statistics provided,
                 write a short report (use markdown headings and bullet points) covering:
                   1. A one-paragraph summary of the workforce.
                   2. Potential attrition / retention risks you can infer (e.g. high counts of
@@ -133,8 +141,8 @@ public class AiService {
                 Do not invent data beyond what is given.
                 """;
 
-        String prompt = "Statistics JSON:\n" + statsToReadableString(stats);
-        String narrative = ollamaClient.chat(system, prompt, false);
+        String prompt = "Statistics:\n" + statsToReadableString(stats);
+        String narrative = openAiClient.chat(system, prompt);
 
         return AiInsightsResponseDto.builder()
                 .insights(narrative)
@@ -146,20 +154,29 @@ public class AiService {
     // Helpers
     // ------------------------------------------------------------------
 
-    private EmployeeStatus parseStatus(String raw) {
-        if (raw == null || raw.isBlank()) {
+    private static EmployeeStatus parseStatus(String raw) {
+        if (raw == null) {
             return null;
         }
         try {
-            return EmployeeStatus.valueOf(raw.trim().toUpperCase().replace(' ', '_'));
+            return EmployeeStatus.valueOf(raw.strip().toUpperCase(Locale.ROOT).replace(' ', '_'));
         } catch (IllegalArgumentException e) {
-            return null; // ignore an unrecognized status rather than failing the search
+            throw new AiException("AI returned an invalid employee status.");
         }
     }
 
-    private String buildWorkforceContext() {
-        Map<String, Object> stats = computeStatistics();
-        return statsToReadableString(stats);
+    private static BigDecimal normalizeSalary(BigDecimal value) {
+        if (value == null) {
+            return null;
+        }
+        if (value.signum() < 0 || value.compareTo(MAX_SALARY) > 0) {
+            throw new AiException("AI returned an invalid salary range.");
+        }
+        BigDecimal amount = value.stripTrailingZeros();
+        if (amount.scale() > 2) {
+            throw new AiException("AI returned an invalid salary range.");
+        }
+        return amount.scale() < 0 ? amount.setScale(0) : amount;
     }
 
     private Map<String, Object> computeStatistics() {
@@ -216,10 +233,12 @@ public class AiService {
         return stats;
     }
 
-    @SuppressWarnings("unchecked")
     private String statsToReadableString(Map<String, Object> stats) {
         List<String> lines = new ArrayList<>();
-        stats.forEach((key, value) -> lines.add("- " + key + ": " + value));
+        // Allowlist only counts. Never include salary aggregates or employee records.
+        for (String key : List.of("totalEmployees", "countByStatus", "countByDepartment", "tenureDistribution")) {
+            lines.add("- " + key + ": " + stats.get(key));
+        }
         return String.join("\n", lines);
     }
 }

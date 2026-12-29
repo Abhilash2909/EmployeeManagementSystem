@@ -58,12 +58,12 @@ private Department department;
 
 In `Department` (the other side):
 ```java
-@OneToMany(mappedBy = "department", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+@OneToMany(mappedBy = "department", fetch = FetchType.LAZY)
 @Builder.Default
 private List<Employee> employees = new ArrayList<>();
 ```
 - `@OneToMany(mappedBy = "department")` — "the `department` field in `Employee` owns this relationship". `mappedBy` prevents a duplicate join table.
-- `cascade = CascadeType.ALL` — operations on a department cascade to its employees.
+- A department with assigned employees cannot be deleted.
 
 > **LAZY loading caveat:** if you access `employee.getDepartment().getName()` outside a transaction/session, you can hit a `LazyInitializationException`. We avoid this by mapping to DTOs *inside* the transactional service methods, and by reading the department name there.
 
@@ -107,10 +107,10 @@ Page<Employee> page = employeeRepository.searchEmployees(keyword, deptId, status
 ## Schema management: ddl-auto
 
 ```properties
-spring.jpa.hibernate.ddl-auto=update
+spring.jpa.hibernate.ddl-auto=validate
 ```
 - `update` — Hibernate looks at your entities and alters the DB schema to match on startup. Convenient in development.
-- **In production**, prefer `validate` (just check) and manage schema changes with migration tools like **Flyway** or **Liquibase** (versioned SQL scripts). `update` can do surprising things and never deletes columns.
+- EMS uses Flyway to apply versioned SQL migrations. Hibernate then validates the resulting schema. See the [migration runbook](../database-migrations.md).
 
 ## Connection pooling
 Spring Boot configures **HikariCP** (a fast connection pool) automatically. Opening DB connections is expensive, so the pool keeps a set of reusable connections. You saw `HikariPool-1 - Start completed` in the test logs.

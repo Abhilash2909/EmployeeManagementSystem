@@ -67,7 +67,7 @@ Because you added `spring-boot-starter-web`, Boot auto-configures an embedded **
 `application.properties` holds settings. Notice values like:
 ```properties
 spring.datasource.password=${DB_PASSWORD:}
-jwt.secret=${JWT_SECRET:404E...}
+jwt.secret=${JWT_SECRET}
 ```
 - `${DB_PASSWORD:}` means "use the `DB_PASSWORD` environment variable; if absent, default to empty".
 - This is **externalized configuration** — secrets/config live outside code, so the same build runs in dev/prod with different env vars. Critical for security (no passwords in Git).

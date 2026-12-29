@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { aiSearch } from '../services/AiService'
+import { useAuth } from '../context/AuthContext'
 
 const EXAMPLES = [
   'active engineers earning over 80000',
@@ -8,6 +9,9 @@ const EXAMPLES = [
 ]
 
 const AiSearchComponent = () => {
+  const { isAdmin, isManager } = useAuth()
+  // Employees cannot filter by salary, so do not suggest it to them
+  const examples = isAdmin || isManager ? EXAMPLES : EXAMPLES.filter((ex) => !ex.includes('earning'))
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -28,7 +32,7 @@ const AiSearchComponent = () => {
         setResults(response.data.results)
       })
       .catch((err) => {
-        setError(err.response?.data?.message || 'AI search failed. Is Ollama running?')
+        setError(err.response?.data?.message || 'AI search failed.')
       })
       .finally(() => setLoading(false))
   }
@@ -51,14 +55,14 @@ const AiSearchComponent = () => {
   return (
     <div className="container mt-4">
       <h2 className="mb-1">AI Employee Search</h2>
-      <p className="text-muted">Describe who you're looking for in plain English.</p>
+      <p className="text-muted">Your search text goes to the configured AI provider. Use synthetic data only.</p>
 
       <form onSubmit={runSearch} className="mb-3">
         <div className="input-group">
           <input
             type="text"
             className="form-control"
-            placeholder="e.g. active engineers earning over 80000"
+            placeholder={`e.g. ${examples[0]}`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -67,7 +71,7 @@ const AiSearchComponent = () => {
           </button>
         </div>
         <div className="mt-2">
-          {EXAMPLES.map((ex) => (
+          {examples.map((ex) => (
             <button
               key={ex}
               type="button"

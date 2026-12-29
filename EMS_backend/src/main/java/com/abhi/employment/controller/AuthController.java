@@ -1,6 +1,7 @@
 package com.abhi.employment.controller;
 
 import com.abhi.employment.dto.JwtResponseDto;
+import com.abhi.employment.exception.ConflictException;
 import com.abhi.employment.dto.LoginRequestDto;
 import com.abhi.employment.dto.RegisterRequestDto;
 import com.abhi.employment.entity.User;
@@ -32,30 +33,28 @@ public class AuthController {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
 
-    @Operation(summary = "Register a new user")
+    @Operation(summary = "Register an employee account that waits for admin approval")
     @PostMapping("/register")
     public ResponseEntity<String> register(@Valid @RequestBody RegisterRequestDto request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Username is already taken");
+            throw new ConflictException("Username is already taken");
         }
         if (userRepository.existsByEmail(request.getEmail())) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body("Email is already registered");
+            throw new ConflictException("Email is already registered");
         }
-
-        Role role = request.getRole() != null ? request.getRole() : Role.ROLE_EMPLOYEE;
 
         User user = User.builder()
                 .username(request.getUsername())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(role)
-                .enabled(true)
+                .role(Role.ROLE_EMPLOYEE)
+                .enabled(false)
+                .pendingApproval(true)
                 .build();
 
         userRepository.save(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body("Registration received. An administrator must approve your account before you can log in.");
     }
 
     @Operation(summary = "Login and receive a JWT token")

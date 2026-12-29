@@ -4,12 +4,14 @@ import { useNavigate } from 'react-router-dom'
 
 const ListDepartmentComponent = () => {
   const [departments, setDepartments] = useState([])
+  const [error, setError] = useState('')
   const navigator = useNavigate()
 
   const fetchDepartments = () => {
+    setError('')
     listDepartments()
       .then((response) => setDepartments(response.data))
-      .catch((error) => console.error(error))
+      .catch((error) => setError(error.response?.data?.message || 'Could not load departments.'))
   }
 
   useEffect(() => {
@@ -18,9 +20,10 @@ const ListDepartmentComponent = () => {
 
   const removeDepartment = (id) => {
     if (!window.confirm('Delete this department?')) return
+    setError('')
     deleteDepartment(id)
       .then(() => fetchDepartments())
-      .catch((error) => console.error(error))
+      .catch((error) => setError(error.response?.data?.message || 'Could not delete the department'))
   }
 
   return (
@@ -29,6 +32,7 @@ const ListDepartmentComponent = () => {
       <button className="btn btn-primary mb-2" onClick={() => navigator('/add-department')}>
         Add Department
       </button>
+      {error && <div role="alert" className="alert alert-danger">{error}</div>}
       <table className="table table-striped table-bordered">
         <thead>
           <tr>

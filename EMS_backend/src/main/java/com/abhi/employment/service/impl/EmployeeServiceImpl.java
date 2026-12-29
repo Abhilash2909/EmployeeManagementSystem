@@ -1,5 +1,6 @@
 package com.abhi.employment.service.impl;
 
+import com.abhi.employment.exception.ConflictException;
 import com.abhi.employment.dto.EmployeeDto;
 import com.abhi.employment.dto.PagedResponseDto;
 import com.abhi.employment.entity.Department;
@@ -9,6 +10,8 @@ import com.abhi.employment.exception.ResourceNotFoundException;
 import com.abhi.employment.mapper.EmployeeMapper;
 import com.abhi.employment.repository.DepartmentRepository;
 import com.abhi.employment.repository.EmployeeRepository;
+import com.abhi.employment.repository.UserRepository;
+import com.abhi.employment.security.EmployeeVisibility;
 import com.abhi.employment.service.EmployeeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -27,11 +30,13 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     private final EmployeeRepository employeeRepository;
     private final DepartmentRepository departmentRepository;
+    private final UserRepository userRepository;
+    private final EmployeeVisibility employeeVisibility;
 
     @Override
     public EmployeeDto createEmployee(EmployeeDto employeeDto) {
         if (employeeRepository.existsByEmail(employeeDto.getEmail())) {
-            throw new IllegalArgumentException(
+            throw new ConflictException(
                     "Employee already exists with email: " + employeeDto.getEmail());
         }
         Employee employee = EmployeeMapper.mapToEmployee(employeeDto);
@@ -48,7 +53,9 @@ public class EmployeeServiceImpl implements EmployeeService {
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Employee does not exist with the given id: " + employeeId));
-        return EmployeeMapper.mapToEmployeeDto(employee);
+        EmployeeDto employeeDto = EmployeeMapper.mapToEmployeeDto(employee);
+        employeeVisibility.hidePrivateFields(List.of(employeeDto));
+        return employeeDto;
     }
 
     @Override
@@ -57,6 +64,11 @@ public class EmployeeServiceImpl implements EmployeeService {
             int pageNo, int pageSize, String sortBy, String sortDir,
             String keyword, Long departmentId, EmployeeStatus status) {
 
+        if (pageNo < 0 || pageSize < 1 || pageSize > 100 || (long) pageNo * pageSize > Integer.MAX_VALUE
+                || !("asc".equalsIgnoreCase(sortDir) || "desc".equalsIgnoreCase(sortDir))) {
+            throw new IllegalArgumentException("Invalid pagination or sort direction");
+        }
+        employeeVisibility.requireSortAccess(sortBy);
         Sort sort = sortDir.equalsIgnoreCase(Sort.Direction.DESC.name())
                 ? Sort.by(sortBy).descending()
                 : Sort.by(sortBy).ascending();
@@ -69,6 +81,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         List<EmployeeDto> content = employeePage.getContent().stream()
                 .map(EmployeeMapper::mapToEmployeeDto)
                 .collect(Collectors.toList());
+        employeeVisibility.hidePrivateFields(content);
 
         return PagedResponseDto.<EmployeeDto>builder()
                 .content(content)
@@ -88,7 +101,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         if (!employee.getEmail().equalsIgnoreCase(updatedEmployee.getEmail())
                 && employeeRepository.existsByEmail(updatedEmployee.getEmail())) {
-            throw new IllegalArgumentException(
+            throw new ConflictException(
                     "Email already in use: " + updatedEmployee.getEmail());
         }
 
@@ -104,6 +117,8 @@ public class EmployeeServiceImpl implements EmployeeService {
         employee.setJoiningDate(updatedEmployee.getJoiningDate());
         if (updatedEmployee.getDepartmentId() != null) {
             employee.setDepartment(resolveDepartment(updatedEmployee.getDepartmentId()));
+        } else if (updatedEmployee.isClearDepartment()) {
+            employee.setDepartment(null);
         }
 
         Employee updatedEmployeeObj = employeeRepository.save(employee);
@@ -111,10 +126,16 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
+    @Transactional
     public void deleteEmployee(Long employeeId) {
         Employee employee = employeeRepository.findById(employeeId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Employee does not exist with the given id: " + employeeId));
+        userRepository.findByEmployeeId(employeeId).ifPresent(account -> {
+            account.setEmployee(null);
+            account.setEnabled(false);
+            userRepository.save(account);
+        });
         employeeRepository.delete(employee);
     }
 

@@ -8,6 +8,8 @@ import com.abhi.employment.enums.EmployeeStatus;
 import com.abhi.employment.exception.ResourceNotFoundException;
 import com.abhi.employment.repository.DepartmentRepository;
 import com.abhi.employment.repository.EmployeeRepository;
+import com.abhi.employment.repository.UserRepository;
+import com.abhi.employment.security.EmployeeVisibility;
 import com.abhi.employment.service.impl.EmployeeServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +38,12 @@ class EmployeeServiceImplTest {
     @Mock
     private DepartmentRepository departmentRepository;
 
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private EmployeeVisibility employeeVisibility;
+
     @InjectMocks
     private EmployeeServiceImpl employeeService;
 
@@ -57,6 +65,17 @@ class EmployeeServiceImplTest {
                 .lastName("Doe")
                 .email("john.doe@example.com")
                 .build();
+    }
+
+    @Test
+    void updateEmployee_preservesDepartmentUnlessExplicitlyCleared() {
+        employee.setDepartment(Department.builder().id(7L).name("Engineering").build());
+        when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee));
+        when(employeeRepository.save(employee)).thenReturn(employee);
+
+        assertThat(employeeService.updateEmployee(1L, employeeDto).getDepartmentId()).isEqualTo(7L);
+        employeeDto.setClearDepartment(true);
+        assertThat(employeeService.updateEmployee(1L, employeeDto).getDepartmentId()).isNull();
     }
 
     @Test

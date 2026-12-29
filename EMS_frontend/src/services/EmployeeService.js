@@ -3,8 +3,8 @@ import api from "./api";
 const RESOURCE = "/api/employees";
 
 // params: { pageNo, pageSize, sortBy, sortDir, keyword, departmentId, status }
-export const listEmployees = (params = {}) =>
-  api.get(RESOURCE, { params });
+export const listEmployees = (params = {}, signal) =>
+  api.get(RESOURCE, { params, signal });
 
 export const createEmployee = (employee) => api.post(RESOURCE, employee);
 

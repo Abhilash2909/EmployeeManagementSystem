@@ -1,3 +1,7 @@
+> Historical notes. AI setup has changed. Follow [OpenAI setup](OPENAI_SETUP.md) for the current code.
+
+> Historical reference for the original project. For the current branch, see the [setup guide](README.md), [release plan](EMS_PLAN.md), and [database migration runbook](EMS_backend/docs/database-migrations.md).
+
 # 🚀 GitHub Setup Guide - Complete Walkthrough
 
 **Goal**: Push your EMS project to GitHub as a professional monorepo
@@ -256,7 +260,7 @@ docker-compose up --build
 
 **Default login**:
 - Username: `admin`
-- Password: `admin123`
+- Password: `your configured EMS_ADMIN_PASSWORD`
 
 ---
 

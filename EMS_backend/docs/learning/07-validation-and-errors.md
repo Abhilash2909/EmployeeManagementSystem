@@ -54,7 +54,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponseDto> handleValidation(...) { /* 400 + field map */ }
 
-    @ExceptionHandler(IllegalArgumentException.class)
+    @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ErrorResponseDto> handleConflict(...) { /* 409 */ }
 
     @ExceptionHandler(AccessDeniedException.class)
@@ -94,7 +94,7 @@ File: `dto/ErrorResponseDto.java` — every error looks the same:
 |-----------|-------------|------|
 | `ResourceNotFoundException` | 404 Not Found | id doesn't exist |
 | `MethodArgumentNotValidException` | 400 Bad Request | `@Valid` failed |
-| `IllegalArgumentException` | 409 Conflict | duplicate email/department |
+| `ConflictException` | 409 Conflict | duplicate email/department |
 | `AccessDeniedException` | 403 Forbidden | logged in but wrong role |
 | (auth failure, handled by entry point) | 401 Unauthorized | missing/invalid token |
 | anything else | 500 Internal Server Error | unexpected bug |
