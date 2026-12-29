@@ -526,7 +526,7 @@ git commit -m "feat: initial EMS monorepo
 - Documentation: 10 comprehensive learning guides"
 
 # Create repo on GitHub first, then:
-git remote add origin https://github.com/Abhilash2909/EmployeeManagementSystem
+git remote add origin https://github.com/Abhilash2909/Worknexus
 git branch -M main
 git push -u origin main
 ```

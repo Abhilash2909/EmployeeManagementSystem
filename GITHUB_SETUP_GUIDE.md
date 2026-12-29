@@ -246,7 +246,7 @@ A full-stack enterprise application for managing employees and departments, feat
 
 ```bash
 # Clone the repository
-git clone https://github.com/Abhilash2909/EmployeeManagementSystem.git Worknexus
+git clone https://github.com/Abhilash2909/Worknexus.git Worknexus
 cd Worknexus
 
 # Start everything (backend + MySQL + frontend)
@@ -682,7 +682,7 @@ Copy the commands GitHub shows you, or use these:
 
 ```bash
 # Add remote (replace with your actual repo URL)
-git remote add origin https://github.com/Abhilash2909/EmployeeManagementSystem.git
+git remote add origin https://github.com/Abhilash2909/Worknexus.git
 
 # Verify remote
 git remote -v
@@ -774,7 +774,7 @@ You have two options for your old repos:
 
 This repository has been archived and merged into a unified monorepo:
 
-👉 **New Repository**: https://github.com/Abhilash2909/EmployeeManagementSystem
+👉 **New Repository**: https://github.com/Abhilash2909/Worknexus
 
 The new repo includes:
 - Updated Spring Boot 3.3.1
@@ -797,13 +797,13 @@ Only do this if you're 100% sure. **Archives preserve history**, deletes don't!
 At the top of your new README, add status badges:
 
 ```markdown
-![Build Status](https://img.shields.io/github/actions/workflow/status/Abhilash2909/EmployeeManagementSystem/ci.yml?branch=main)
+![Build Status](https://img.shields.io/github/actions/workflow/status/Abhilash2909/Worknexus/ci.yml?branch=main)
 ![Java](https://img.shields.io/badge/Java-17-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.1-brightgreen)
 ![React](https://img.shields.io/badge/React-18-blue)
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Last Commit](https://img.shields.io/github/last-commit/Abhilash2909/EmployeeManagementSystem)
-![Repo Size](https://img.shields.io/github/repo-size/Abhilash2909/EmployeeManagementSystem)
+![Last Commit](https://img.shields.io/github/last-commit/Abhilash2909/Worknexus)
+![Repo Size](https://img.shields.io/github/repo-size/Abhilash2909/Worknexus)
 ```
 
 ---
@@ -917,7 +917,7 @@ git commit -m "test: add unit tests for EmployeeService"
 **Solution**: Use HTTPS instead of SSH, or set up SSH keys:
 ```bash
 # Change remote to HTTPS
-git remote set-url origin https://github.com/Abhilash2909/EmployeeManagementSystem.git
+git remote set-url origin https://github.com/Abhilash2909/Worknexus.git
 ```
 
 ### Issue 2: "Large files causing slow push"
@@ -980,7 +980,7 @@ git reset --hard HEAD~1
 
 **🎉 Congratulations! Your EMS project is now live on GitHub!**
 
-**Repository URL**: `https://github.com/Abhilash2909/EmployeeManagementSystem`
+**Repository URL**: `https://github.com/Abhilash2909/Worknexus`
 
 **Share it with**: Recruiters, LinkedIn connections, Twitter, Reddit (r/learnprogramming, r/java, r/reactjs)
 

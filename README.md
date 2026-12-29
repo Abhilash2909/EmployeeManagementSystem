@@ -44,7 +44,7 @@ Worknexus is a full-stack employee and leave management application with **JWT a
 
 ```bash
 # Clone the repository
-git clone https://github.com/Abhilash2909/EmployeeManagementSystem.git Worknexus
+git clone https://github.com/Abhilash2909/Worknexus.git Worknexus
 cd Worknexus
 
 cp .env.example .env

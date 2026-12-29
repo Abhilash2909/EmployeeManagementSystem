@@ -521,7 +521,7 @@ git init
 git add .
 git commit -m "Initial commit: EMS monorepo with backend and frontend"
 git branch -M main
-git remote add origin https://github.com/Abhilash2909/EmployeeManagementSystem
+git remote add origin https://github.com/Abhilash2909/Worknexus
 git push -u origin main
 ```
 
